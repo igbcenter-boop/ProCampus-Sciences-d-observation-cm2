@@ -448,6 +448,29 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{an
 .lock-ico svg{width:30px;height:30px}
 .field input[readonly]{background:#EEF0F6;color:var(--ink-2)}
 
+/* ---------- Plusieurs enfants ---------- */
+#kid-btn{display:flex;align-items:center;gap:.4rem;width:auto;height:44px;border-radius:99px;background:var(--surface);border:1.5px solid var(--line);padding:0 .7rem 0 .3rem;color:var(--ink);font-family:var(--font-b);font-weight:700;font-size:.92rem}
+#kid-btn .kc-name{max-width:8.5rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kid-btn svg{color:var(--ink-3)}
+.who-list{display:flex;flex-direction:column;gap:.7rem;margin-top:1.6rem}
+.who-card{display:flex;align-items:center;gap:1rem;background:var(--surface);border:2px solid var(--line);border-bottom-width:4px;border-radius:22px;padding:1rem;text-align:left;width:100%;transition:transform .12s,border-color .15s}
+.who-card:active{transform:scale(.98)}
+.who-card:hover{border-color:var(--indigo)}
+.who-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:.25rem}
+.who-txt b{font-family:var(--font-d);font-size:1.3rem;line-height:1.1}
+.who-txt .pagne{margin-top:.35rem}
+.kids-table{background:var(--surface);border-radius:var(--r-l);box-shadow:var(--shadow);overflow:hidden}
+.kt-row{display:grid;grid-template-columns:1.6fr .9fr .9fr .9fr 1.2fr;gap:.4rem;align-items:center;padding:.7rem .9rem;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;font-size:.86rem}
+.kt-row:last-child{border-bottom:0}
+.kt-head{font-size:.72rem;color:var(--ink-3);font-weight:700;background:var(--bg)}
+.kt-row.on{background:var(--indigo-soft)}
+.kt-name{display:flex;align-items:center;gap:.45rem;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kt-row .late{color:var(--ko);font-weight:700}
+@media (max-width:380px){.kt-row{grid-template-columns:1.5fr .9fr .9fr 1.1fr}.kt-row>:nth-child(4){display:none}}
+
+.welcome .who-txt .pagne{height:14px;margin-bottom:0;border-radius:5px}
+.who-card .avatar.lg{width:56px;height:56px;font-size:1.5rem}
+
 </style>
 </head>
 <body>
@@ -774,6 +797,7 @@ function render() {
   if (r === "activer") return go("#/accueil");
   if (!S.parent) return viewParentSetup();
   if (!S.kids.length) return viewWelcome(false, true);
+  if (S.kids.length > 1 && !CHOSEN && r !== "parents") return viewWho();
   updateTopbar();
   if (r === "lecons") viewLessons(a);
   else if (r === "lecon" && LESSON_BY_ID[a]) viewLesson(LESSON_BY_ID[a], b || "cours");
@@ -788,8 +812,8 @@ function render() {
 function updateTopbar() {
   const k = kid();
   const av = $("#kid-btn");
-  av.style.background = k.color; av.textContent = k.name.trim()[0].toUpperCase();
-  av.setAttribute("aria-label", "Changer d'élève (actuellement " + k.name + ")");
+  av.innerHTML = `<span class="avatar sm" style="background:${k.color}">${esc(k.name.trim()[0].toUpperCase())}</span><span class="kc-name">${esc(k.name)}</span>${S.kids.length > 1 ? ICON.down.replace("<svg", '<svg width="16" height="16"') : ""}`;
+  av.setAttribute("aria-label", "Enfant qui révise : " + k.name + (S.kids.length > 1 ? ". Toucher pour changer." : ""));
 }
 function mount(html, tab) { document.body.classList.remove("focus-mode"); app.innerHTML = `<div class="view">${html}</div>`; setNav(tab); }
 
@@ -820,6 +844,27 @@ function viewWelcome(adding = false, first = false) {
   setTimeout(() => $("#kid-name").focus(), 50);
 }
 
+
+/* ============ Qui révise aujourd'hui ? ============ */
+function kidSummary(x) {
+  const vals = Object.values(x.scores).map((s) => s.best);
+  const avg = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null;
+  const last = x.history.length ? x.history[0].t : null;
+  return { m: mastered(x), avg, last, st: streak(x), mins: x.minutes || 0 };
+}
+function viewWho() {
+  document.body.classList.add("focus-mode");
+  app.innerHTML = `<div class="welcome gate view who">
+    <h1>Qui révise aujourd'hui ?</h1>
+    <p>Chaque enfant a son propre pagne et son propre suivi.</p>
+    <div class="who-list">${S.kids.map((x) => { const s = kidSummary(x); return `<button class="who-card" data-kid="${x.id}">
+      <span class="avatar lg" style="background:${x.color}">${esc(x.name.trim()[0].toUpperCase())}</span>
+      <span class="who-txt"><b>${esc(x.name)}</b><span class="tiny">${s.m} leçon${s.m > 1 ? "s" : ""} maîtrisée${s.m > 1 ? "s" : ""} · ${s.last ? "dernière révision : " + fmtDate(s.last).toLowerCase() : "pas encore commencé"}</span>
+      ${pagneHTML(x, "mini")}</span></button>`; }).join("")}</div>
+    <button class="link-btn" data-go="#/parents" style="margin-top:1.4rem">${ICON.lock.replace("<svg", '<svg width="16" height="16" style="vertical-align:-3px"')} Espace parents</button></div>`;
+  $$("[data-kid]").forEach((b) => b.onclick = () => { S.active = b.dataset.kid; CHOSEN = true; save(); toast("Bonne révision, " + kid().name + " !"); go(location.hash && !/parents|activer/.test(location.hash) ? location.hash : "#/accueil"); });
+  bindGo();
+}
 /* ============ Accueil ============ */
 function suggestion(k) {
   if (k.last && LESSON_BY_ID[k.last] && lessonStatus(k, k.last) !== "ok") return { l: LESSON_BY_ID[k.last], label: "Reprendre" };
@@ -1416,6 +1461,7 @@ function viewExam() {
 
 /* ============ Espace parents ============ */
 function viewParents() {
+  updateTopbar();
   const k = kid(); const m = mastered(k); const st = started(k);
   const vals = Object.values(k.scores).map((s) => s.best);
   const avg = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null;
@@ -1434,8 +1480,16 @@ function viewParents() {
   mount(`<div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.4rem"><h1>Espace parents</h1><button class="btn btn-ghost btn-sm" id="lock-now">${ICON.lock.replace("<svg", '<svg width="16" height="16"')} Verrouiller</button></div>
     <p class="muted" style="margin:.3rem 0 .8rem">Suivez les progrès de chaque enfant et aidez-le là où il en a besoin.</p>
     <div class="kid-switch" role="group" aria-label="Choisir l'enfant">${S.kids.map((x) => `<button class="kid" aria-pressed="${x.id === k.id}" data-kid="${x.id}"><span class="avatar sm" style="background:${x.color}">${esc(x.name[0].toUpperCase())}</span>${esc(x.name)}</button>`).join("")}<button class="kid add" id="add-kid">${ICON.plus.replace("<svg", '<svg width="16" height="16"')} Ajouter</button></div>
+    ${S.kids.length > 1 ? `<section class="section" style="margin-top:.6rem"><h2 style="margin-bottom:.7rem">Mes enfants</h2>
+      <div class="kids-table" role="table" aria-label="Comparaison des enfants">
+        <div class="kt-row kt-head" role="row"><span role="columnheader">Enfant</span><span role="columnheader">Maîtrisées</span><span role="columnheader">Moyenne</span><span role="columnheader">Temps</span><span role="columnheader">Dernière révision</span></div>
+        ${S.kids.map((x) => { const s = kidSummary(x); return `<button class="kt-row ${x.id === k.id ? "on" : ""}" role="row" data-kid="${x.id}" aria-label="Voir le bilan de ${esc(x.name)}">
+          <span role="cell" class="kt-name"><span class="avatar sm" style="background:${x.color}">${esc(x.name[0].toUpperCase())}</span>${esc(x.name)}</span>
+          <span role="cell"><b>${s.m}</b>/${LESSONS.length}</span><span role="cell">${s.avg === null ? "—" : s.avg + " %"}</span><span role="cell">${fmtMin(s.mins)}</span>
+          <span role="cell" class="${s.last && (Date.now() - s.last) > 3 * 86400000 ? "late" : ""}">${s.last ? fmtDate(s.last) : "Jamais"}</span></button>`; }).join("")}
+      </div><p class="tiny" style="margin-top:.5rem">Touchez un enfant pour voir son bilan détaillé ci-dessous.</p></section>` : ""}
     <section class="report" aria-label="Bilan de ${esc(k.name)}">
-      <div class="report-head"><span class="avatar lg" style="background:${k.color}">${esc(k.name[0].toUpperCase())}</span><div><h2>${esc(k.name)}</h2><p>${st} leçon${st > 1 ? "s" : ""} commencée${st > 1 ? "s" : ""} sur ${LESSONS.length} · inscrit le ${new Date(k.created).toLocaleDateString("fr-FR")}</p></div></div>
+      <div class="report-head"><span class="avatar lg" style="background:${k.color}">${esc(k.name[0].toUpperCase())}</span><div><h2>${esc(k.name)}</h2><p>${st} leçon${st > 1 ? "s" : ""} commencée${st > 1 ? "s" : ""} sur ${LESSONS.length} · profil créé le ${new Date(k.created).toLocaleDateString("fr-FR")}</p></div></div>
       ${pagneHTML(k)}
       <div class="pagne-legend">${DOM_KEYS.map((d) => `<span style="--c:${DOMAINS[d].c}">${DOMAINS[d].name}</span>`).join("")}</div>
       <div class="kpis">
@@ -1483,12 +1537,12 @@ function viewParents() {
 function kidSheet() {
   const back = document.createElement("div"); back.className = "sheet-back";
   back.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="Qui révise ?"><div class="grab"></div><h2>Qui révise ?</h2>
-    <div class="stack" style="margin-top:1rem">${S.kids.map((x) => `<button class="kid" style="width:100%;padding:.5rem;border-radius:16px" aria-pressed="${x.id === S.active}" data-kid="${x.id}"><span class="avatar" style="background:${x.color}">${esc(x.name[0].toUpperCase())}</span><span style="flex:1;text-align:left">${esc(x.name)}<span class="tiny" style="display:block;font-weight:500">${mastered(x)} leçons maîtrisées</span></span></button>`).join("")}
+    <div class="stack" style="margin-top:1rem">${S.kids.map((x) => `<button class="kid" style="width:100%;padding:.5rem;border-radius:16px" aria-pressed="${x.id === S.active}" data-kid="${x.id}"><span class="avatar" style="background:${x.color}">${esc(x.name[0].toUpperCase())}</span><span style="flex:1;text-align:left">${esc(x.name)}<span class="tiny" style="display:block;font-weight:500">${mastered(x)} leçon${mastered(x) > 1 ? "s" : ""} maîtrisée${mastered(x) > 1 ? "s" : ""}</span></span></button>`).join("")}
     <button class="btn btn-ghost btn-block" id="sh-add">${ICON.lock} Ajouter un enfant (espace parents)</button></div></div>`;
   document.body.appendChild(back);
   const close = () => back.remove();
   back.onclick = (e) => { if (e.target === back) close(); };
-  $$("[data-kid]", back).forEach((b) => b.onclick = () => { S.active = b.dataset.kid; save(); close(); render(); toast("C'est au tour de " + kid().name + " !"); });
+  $$("[data-kid]", back).forEach((b) => b.onclick = () => { S.active = b.dataset.kid; CHOSEN = true; save(); close(); render(); toast("C'est au tour de " + kid().name + " !"); });
   $("#sh-add", back).onclick = () => { close(); go("#/parents"); };
   document.addEventListener("keydown", function esc1(e) { if (e.key === "Escape") { close(); document.removeEventListener("keydown", esc1); } });
   $("[data-kid]", back) && $("[data-kid]", back).focus();
@@ -1547,6 +1601,7 @@ async function pbkdf2(secret, saltB64) {
 }
 const normSecret = (s) => norm(String(s).trim()).replace(/\s+/g, " ");
 let LIC_OK = false;
+let CHOSEN = false;
 let PARENT_OPEN = false;
 
 function gateShell(inner) {
