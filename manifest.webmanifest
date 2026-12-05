@@ -1,0 +1,32 @@
+{
+ "name": "ProCampus : Sciences d'observation CM2",
+ "short_name": "ProCampus CM2",
+ "description": "Révision des 59 leçons de sciences d'observation CM2 pour le CEP, avec suivi des parents.",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#F4F5FB",
+ "theme_color": "#1C2675",
+ "lang": "fr",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
