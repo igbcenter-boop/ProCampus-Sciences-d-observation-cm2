@@ -1206,7 +1206,7 @@ function render() {
   if (r !== "parents") PARENT_OPEN = false;
   if (r === "activer" && a) {
     const c = decodeURIComponent(a);
-    tryActivate(c).then((p) => { if (p) { toast(prodName(p) + " activé"); go("#/matieres"); } else { toast("Ce code ne correspond pas à ce téléphone."); go("#/matieres"); } });
+    tryActivate(c).then((p) => { if (p) { toast("Toutes les matières sont activées"); go("#/matieres"); } else { toast("Ce code ne correspond pas à ce téléphone."); go("#/matieres"); } });
     return;
   }
   if (!anyLicence()) return viewActivate(null);
@@ -2068,7 +2068,7 @@ function viewParents() {
       <div class="settings-row"><span>Profil de ${esc(k.name)}</span><span style="display:flex;gap:.4rem"><button class="btn btn-ghost btn-sm" id="rename">Renommer</button><button class="btn btn-ghost btn-sm" id="del" style="color:var(--ko)">Supprimer</button></span></div>
       <div class="settings-row"><span>Compte parent<span class="tiny" style="display:block">${esc(S.parent.login)}</span></span><span style="display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end"><button class="btn btn-ghost btn-sm" id="chg-pw">Mot de passe</button><button class="btn btn-ghost btn-sm" id="chg-secret">Code secret</button></span></div>
       <div class="settings-row"><span>Code de ce téléphone</span><b style="font-size:.88rem">${esc(S.device)}</b></div>
-      <div class="settings-row"><span>Matières activées<span class="tiny" style="display:block">${S.licences.PCPACK ? "Pack complet" : CATALOGUE.filter((c) => c.ready && hasLicence(c.id)).map((c) => c.name).join(", ")}</span></span><button class="btn btn-soft btn-sm" data-go="#/activer">Activer</button></div>
+      <div class="settings-row"><span>Abonnement<span class="tiny" style="display:block">${anyLicence() ? "Toutes les matières sont activées" : "Non activé"}</span></span>${anyLicence() ? "" : `<button class="btn btn-soft btn-sm" data-go="#/activer">Activer</button>`}</div>
       <div class="settings-row"><span>Installer sur le téléphone</span><button class="btn btn-soft btn-sm" id="install">${ICON.download.replace("<svg", '<svg width="16" height="16"')} Installer</button></div>
     </section>`, "parents");
   bindGo();
@@ -2129,7 +2129,7 @@ const PACK = "PCPACK";
 const LIC = {}; /* produit -> code vérifié */
 const prodName = (p) => p === PACK ? "Le pack complet" : (CATALOGUE.find((c) => c.product === p) || { name: "La matière" }).name;
 const anyLicence = () => Object.keys(LIC).length > 0;
-const hasLicence = (id) => !!(LIC[PACK] || (CAT_BY_ID[id] && LIC[CAT_BY_ID[id].product]));
+const hasLicence = (id) => anyLicence(); /* un seul code d'activation ouvre toutes les matières (y compris les anciens codes Sciences) */
 const allProducts = () => [PACK, ...CATALOGUE.map((c) => c.product)];
 async function tryActivate(code) {
   for (const p of allProducts()) if (await verifyLicence(S.device, code, p)) { S.licences[p] = code; LIC[p] = true; save(); return p; }
@@ -2182,8 +2182,8 @@ function viewActivate(subjId, canBack = false) {
   gateShell(`
     ${canBack ? `<button class="icon-btn" data-go="#/matieres" aria-label="Retour aux matières" style="margin-bottom:1.2rem">${ICON.back}</button>` : ""}
     <div class="eye-mark">${EYE}</div>
-    <h1>${c ? "Activer " + esc(c.name) : "Bienvenue sur Œil de Parent by ProCampus"}</h1>
-    <p>${c ? `Cette matière n'est pas encore activée sur ce téléphone. Envoyez le code de ce téléphone à Pro Campus : vous recevrez le code d'activation de ${esc(c.name)}, ou celui du pack complet.` : "Toutes les matières du CM2 pour préparer le CEP, et le suivi des parents. Chaque matière s'active pour un seul téléphone : envoyez le code de ce téléphone à Pro Campus pour recevoir votre code d'activation."}</p>
+    <h1>${c ? "Activer Œil de Parent" : "Bienvenue sur Œil de Parent by ProCampus"}</h1>
+    <p>${c ? `L'application n'est pas encore activée sur ce téléphone. Envoyez le code de ce téléphone à Pro Campus : un seul code d'activation ouvre toutes les matières.` : "Toutes les matières du CM2 pour préparer le CEP, et le suivi des parents. Un seul code d'activation ouvre toutes les matières, pour un téléphone : envoyez le code de ce téléphone à Pro Campus pour le recevoir."}</p>
     <div class="device-box"><span class="tiny">Code de ce téléphone</span><b id="dev">${esc(S.device)}</b>
       <div class="two" style="margin-top:.7rem"><button class="btn btn-soft btn-sm" id="copy-dev">Copier</button><a class="btn btn-ok btn-sm" id="wa" target="_blank" rel="noopener">WhatsApp</a></div></div>
     <form id="act-form" novalidate>
@@ -2193,7 +2193,7 @@ function viewActivate(subjId, canBack = false) {
     </form>
     <p class="tiny" style="margin-top:1.2rem">Une copie de l'application ne fonctionne pas sur un autre téléphone : chaque téléphone a son propre code.</p>`);
   bindGo();
-  const msg = `Bonjour Pro Campus, je souhaite activer ${c ? c.name + " CM2" : "Œil de Parent"} (ou le pack complet). Code de mon téléphone : ${S.device}`;
+  const msg = `Bonjour Pro Campus, je souhaite activer Œil de Parent (toutes les matières du CM2). Code de mon téléphone : ${S.device}`;
   $("#wa").href = "https://wa.me/?text=" + encodeURIComponent(msg);
   $("#copy-dev").onclick = async () => { try { await navigator.clipboard.writeText(S.device); toast("Code copié"); } catch (e) { toast("Recopiez le code à la main : " + S.device); } };
   $("#act-form").onsubmit = async (e) => {
@@ -2202,7 +2202,7 @@ function viewActivate(subjId, canBack = false) {
     const code = $("#act-code").value.trim().replace(/^.*activer\//, "");
     if (!code) return formError("Collez le code d'activation reçu.");
     const p = await tryActivate(code);
-    if (p) { toast(prodName(p) + " activé"); if (c && hasLicence(c.id)) { location.hash === "#/matiere/" + c.id ? render() : go("#/matiere/" + c.id); } else if (location.hash === "#/matieres") render(); else go("#/matieres"); }
+    if (p) { toast("Toutes les matières sont activées"); if (c && hasLicence(c.id)) { location.hash === "#/matiere/" + c.id ? render() : go("#/matiere/" + c.id); } else if (location.hash === "#/matieres") render(); else go("#/matieres"); }
     else formError("Ce code ne correspond pas à ce téléphone. Vérifiez qu'il a été créé pour le code " + S.device + ".");
   };
 }
@@ -2324,7 +2324,7 @@ applySettings();
   if (!S.device) { S.device = makeDeviceCode(); save(); }
   await checkLicences();
   const m = location.hash.match(/^#\/activer\/(.+)$/);
-  if (m) { const p = await tryActivate(decodeURIComponent(m[1])); history.replaceState(null, "", "#/matieres"); if (p) toast(prodName(p) + " activé"); }
+  if (m) { const p = await tryActivate(decodeURIComponent(m[1])); history.replaceState(null, "", "#/matieres"); if (p) toast("Toutes les matières sont activées"); }
   if (S.subject && CAT_BY_ID[S.subject] && CAT_BY_ID[S.subject].ready && hasLicence(S.subject)) { try { await loadSubject(S.subject); setSubject(S.subject); } catch (e) {} }
   if (!location.hash || location.hash === "#/") history.replaceState(null, "", SUBJ ? "#/accueil" : "#/matieres");
   render();

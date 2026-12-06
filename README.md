@@ -6,22 +6,13 @@ Plateforme de révision du CM2 pour préparer le CEP au Burkina Faso, avec le su
 
 ## Les matières
 
-| Groupe | Matière | Code produit |
-|---|---|---|
-| Éveil | Sciences d'observation | `PCCM2` |
-| Éveil | Histoire | `PCHIST` |
-| Éveil | Géographie | `PCGEOG` |
-| Éveil | Éducation civique et morale | `PCECM` |
-| Éveil | TIC (informatique) | `PCTIC` |
-| Français | Grammaire | `PCGRAM` |
-| Français | Conjugaison | `PCCONJ` |
-| Français | Orthographe | `PCORTH` |
-| Français | Vocabulaire | `PCVOCA` |
-| Français | Expression écrite et orale | `PCEXPR` |
-| Mathématiques | Arithmétique | `PCARIT` |
-| Mathématiques | Géométrie | `PCGEOM` |
-| Mathématiques | Système métrique | `PCMETR` |
-| Toutes | Pack complet | `PCPACK` |
+| Groupe | Matières |
+|---|---|
+| Éveil | Sciences d'observation, Histoire, Géographie, Éducation civique et morale, TIC |
+| Français | Grammaire, Conjugaison, Orthographe, Vocabulaire, Expression écrite et orale |
+| Mathématiques | Arithmétique, Géométrie, Système métrique |
+
+**Un seul code d'activation ouvre toutes les matières.** Le parent paie une fois et son enfant a accès à tout.
 
 Une matière n'apparaît comme disponible que lorsque son fichier existe dans `matieres/`.
 
@@ -29,9 +20,9 @@ Une matière n'apparaît comme disponible que lorsque son fichier existe dans `m
 
 - Un seul compte parent (mot de passe et code secret) et une seule liste d'enfants pour toutes les matières.
 - Pour chaque leçon : le cours lu par Madame Kaboré, trois façons de réviser avec les cartes, et des exercices interactifs (choix, vrai ou faux, intrus, remettre dans l'ordre, relier, glisser et ranger, mots à emboîter, réponse écrite, dictée). Les questions changent à chaque passage.
-- Un examen blanc de 20 questions noté sur 20 dans chaque matière.
+- Un examen blanc noté sur 20 dans chaque matière : questions de cours à rédiger, puis exercices et problèmes.
 - Un espace parents avec le bilan de chaque enfant, matière par matière.
-- Une activation par téléphone et par matière : chaque code ne fonctionne que sur un seul téléphone. Le code du pack ouvre toutes les matières.
+- Une activation par téléphone : un seul code ouvre toutes les matières, et il ne fonctionne que sur le téléphone pour lequel il a été créé.
 - Installable sur le téléphone et utilisable sans connexion.
 
 ## Fichiers
@@ -47,7 +38,9 @@ Une matière n'apparaît comme disponible que lorsque son fichier existe dans `m
 
 ## Codes d'activation
 
-Un code d'activation est la signature, par la clé privée de Pro Campus, du texte `CODE PRODUIT|code du téléphone`, par exemple `PCHIST|PC-ABCDE-FGHJK` pour l'Histoire, ou `PCPACK|PC-ABCDE-FGHJK` pour toutes les matières. Les codes Sciences déjà vendus (`PCCM2`) restent valables.
+Un code d'activation est la signature, par la clé privée de Pro Campus, du texte `PCPACK|code du téléphone`, par exemple `PCPACK|PC-ABCDE-FGHJK`. Ce code ouvre toutes les matières.
+
+Tout code signé valide reste accepté et ouvre lui aussi toutes les matières : les codes Sciences déjà vendus (`PCCM2|…`) et les éventuels codes par matière (`PCHIST|…`, etc.).
 
 Le générateur de codes d'activation est un outil privé de Pro Campus : il ne doit jamais être déposé dans ce dépôt.
 
