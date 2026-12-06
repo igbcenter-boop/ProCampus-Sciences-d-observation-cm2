@@ -10,12 +10,15 @@ Plateforme de révision du CM2 pour préparer le CEP au Burkina Faso, avec le su
 |---|---|---|
 | Éveil | Sciences d'observation | `PCCM2` |
 | Éveil | Histoire | `PCHIST` |
-| Éveil | Géographie (bientôt) | `PCGEOG` |
+| Éveil | Géographie | `PCGEOG` |
+| Éveil | Éducation civique et morale | `PCECM` |
+| Éveil | TIC (informatique) | `PCTIC` |
 | Français | Grammaire | `PCGRAM` |
 | Français | Conjugaison | `PCCONJ` |
 | Français | Orthographe | `PCORTH` |
 | Français | Vocabulaire | `PCVOCA` |
 | Français | Expression écrite et orale | `PCEXPR` |
+| Mathématiques | Arithmétique | `PCARIT` |
 | Mathématiques | Géométrie | `PCGEOM` |
 | Mathématiques | Système métrique | `PCMETR` |
 | Toutes | Pack complet | `PCPACK` |
