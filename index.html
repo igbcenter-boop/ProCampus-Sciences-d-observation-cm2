@@ -715,6 +715,20 @@ body.reduce-motion .rpl{display:none}
 .install-card .ic-go{width:42px;height:42px;border-radius:50%;background:#FFC94A;color:#1E2A8A;display:grid;place-items:center;flex:none;box-shadow:0 6px 14px -6px rgba(255,201,74,.9);animation:bob 1.8s ease-in-out infinite}
 .install-card .ic-go svg{width:20px;height:20px}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+
+/* ---------- Clignement de l'œil ---------- */
+.install-card .eye-ic{width:52px;height:52px;border-radius:14px;box-shadow:0 8px 16px -8px rgba(0,0,0,.6);flex:none;display:block}
+.eye-ic .eb,.eye-ic .lash,.eye-ic .ir{transform-box:view-box;transform-origin:256px 256px}
+.eye-ic .lid{opacity:0}
+.eye-ic.blink .eb{animation:lidClose .5s cubic-bezier(.4,0,.2,1)}
+.eye-ic.blink .lash{animation:lashDown .5s cubic-bezier(.4,0,.2,1)}
+.eye-ic.blink .lid{animation:lidLine .5s cubic-bezier(.4,0,.2,1)}
+.eye-ic.blink .ir{animation:irLook .5s ease-out}
+@keyframes lidClose{0%{transform:scaleY(1)}40%,52%{transform:scaleY(.04)}100%{transform:scaleY(1)}}
+@keyframes lashDown{0%{transform:none}40%,52%{transform:translateY(118px) scaleY(-.75)}100%{transform:none}}
+@keyframes lidLine{0%,30%{opacity:0}40%,52%{opacity:1}62%,100%{opacity:0}}
+@keyframes irLook{0%,55%{transform:none}75%{transform:translateX(10px)}100%{transform:none}}
+body.reduce-motion .eye-ic.blink *{animation:none!important}
 </style>
 </head>
 <body>
@@ -2247,9 +2261,14 @@ window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); defe
 const isInstalled = () => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { return false; } };
 function installCard() {
   if (isInstalled()) return "";
-  return `<button class="install-card" id="install-card" type="button"><img src="${ICON_192}" alt=""><span class="ic-t"><b>Installer l'application</b><small>Sur l'écran d'accueil du téléphone, utilisable même sans internet</small></span><span class="ic-go">${ICON.download}</span></button>`;
+  return `<button class="install-card" id="install-card" type="button"><svg class="eye-ic" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#fff"/><circle cx="256" cy="256" r="236" fill="#EEF0FF"/><defs><radialGradient id="eyIr" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#6A7BFF"/><stop offset="1" stop-color="#2B3A9E"/></radialGradient><clipPath id="eyCl"><path d="M88 256 Q256 82.4 424 256 Q256 429.6 88 256 Z"/></clipPath></defs><g class="eb"><path d="M88 256 Q256 82.4 424 256 Q256 429.6 88 256 Z" fill="#fff"/><g clip-path="url(#eyCl)" class="ir"><circle cx="256" cy="256" r="76" fill="url(#eyIr)"/><circle cx="256" cy="256" r="36" fill="#111640"/><circle cx="278" cy="231" r="14.5" fill="#fff"/></g><path d="M88 256 Q256 82.4 424 256 Q256 429.6 88 256 Z" fill="none" stroke="#1E2A8A" stroke-width="14" stroke-linejoin="round"/></g><path class="lid" d="M92 258 Q256 340 420 258" fill="none" stroke="#1E2A8A" stroke-width="16" stroke-linecap="round"/><g class="lash"><path d="M150 150 l-22 -34 M206 122 l-8 -40 M256 114 v-40 M306 122 l8 -40 M362 150 l22 -34" stroke="#1E2A8A" stroke-width="14" stroke-linecap="round"/></g></svg><span class="ic-t"><b>Installer l'application</b><small>Sur l'écran d'accueil du téléphone, utilisable même sans internet</small></span><span class="ic-go">${ICON.download}</span></button>`;
 }
-function bindInstall() { const b = $("#install-card"); if (b) b.onclick = () => installApp(); }
+function blinkEye(root) { const s = $(".eye-ic", root || document); if (!s) return; s.classList.remove("blink"); void s.getBoundingClientRect(); s.classList.add("blink"); }
+function bindInstall() {
+  const b = $("#install-card"); if (!b) return;
+  b.onclick = () => { blinkEye(b); FX.s("flip"); setTimeout(() => installApp(), 520); };
+  setTimeout(() => blinkEye(b), 900);
+}
 window.addEventListener("appinstalled", () => { const b = $("#install-card"); if (b) b.remove(); toast("Application installée sur le téléphone"); FX.s("done"); });
 async function installApp() {
   if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; return; }
