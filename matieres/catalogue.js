@@ -1,5 +1,5 @@
 /* Liste des matières d'Œil de Parent by ProCampus (générée par build.py) */
-window.APP_VERSION = "202612061831";
+window.APP_VERSION = "202612061839";
 window.CATALOGUE = [
  {
   "id": "sciences",
@@ -86,8 +86,8 @@ window.CATALOGUE = [
   "soft": "#DDF2F7",
   "icon": "<path d=\"M4 5h16v10H9l-5 4z\"/><path d=\"M8 9h8M8 12h5\"/>",
   "product": "PCEXPR",
-  "ready": false,
-  "count": 0
+  "ready": true,
+  "count": 9
  },
  {
   "id": "geometrie",
@@ -97,8 +97,8 @@ window.CATALOGUE = [
   "soft": "#E5ECFD",
   "icon": "<rect x=\"3\" y=\"12\" width=\"8\" height=\"8\" rx=\"1\"/><circle cx=\"17\" cy=\"16\" r=\"4\"/><path d=\"M12 3l5 7H7z\"/>",
   "product": "PCGEOM",
-  "ready": false,
-  "count": 0
+  "ready": true,
+  "count": 21
  },
  {
   "id": "metrique",
@@ -108,7 +108,7 @@ window.CATALOGUE = [
   "soft": "#FBEBD7",
   "icon": "<path d=\"M3 17 17 3l4 4L7 21z\"/><path d=\"M7 13l2 2M10 10l2 2M13 7l2 2\"/>",
   "product": "PCMETR",
-  "ready": false,
-  "count": 0
+  "ready": true,
+  "count": 22
  }
 ];

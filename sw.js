@@ -1,6 +1,6 @@
 // Service hors connexion d'Œil de Parent by ProCampus
-const CACHE = "oeil-parent-202612061831";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./matieres/catalogue.js", "./matieres/sciences.js", "./matieres/histoire.js", "./matieres/grammaire.js", "./matieres/conjugaison.js", "./matieres/orthographe.js", "./matieres/vocabulaire.js"];
+const CACHE = "oeil-parent-202612061839";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./matieres/catalogue.js", "./matieres/sciences.js", "./matieres/histoire.js", "./matieres/grammaire.js", "./matieres/conjugaison.js", "./matieres/orthographe.js", "./matieres/vocabulaire.js", "./matieres/expression.js", "./matieres/geometrie.js", "./matieres/metrique.js"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));

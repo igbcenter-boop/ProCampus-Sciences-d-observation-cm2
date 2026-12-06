@@ -705,6 +705,8 @@ const INTRUS_PROMPTS = [
 ];
 const ORDER_PREFIX = ["", "Attention à l'ordre ! ", "Réfléchis bien : "];
 const CAT = {};
+const YESNO = /^(vrai|faux|oui|non)$/i;
+const NOGROUP = /^(vrai|faux|oui|non|pas |autre|bonne|mauvaise)/i;
 function catalog(l) {
   if (CAT[l.id]) return CAT[l.id];
   const base = [], tf = [], intrus = [];
@@ -716,6 +718,8 @@ function catalog(l) {
       const good = a.format === "mcq" ? a.options[a.answer] : a.correctChoice;
       addTF(a.prompt, good, true, a.explanation);
       opts.filter((o) => o !== good).forEach((bad) => addTF(a.prompt, bad, false, a.explanation + " Bonne réponse : " + good + "."));
+    } else if ((a.format === "match" || a.format === "classify") && a.pairs.every((p) => YESNO.test(p.answer))) {
+      a.pairs.forEach((p) => addTF(a.prompt, p.left, /^(vrai|oui)$/i.test(p.answer), a.explanation));
     } else if (a.format === "match" || a.format === "classify") {
       const answers = a.pairs.map((p) => p.answer);
       a.pairs.forEach((p) => {
@@ -725,7 +729,7 @@ function catalog(l) {
       });
       const by = {}; a.pairs.forEach((p) => (by[p.answer] = by[p.answer] || []).push(p.left));
       Object.keys(by).forEach((big) => {
-        if (by[big].length < 2) return;
+        if (by[big].length < 2 || NOGROUP.test(big)) return;
         const others = Object.keys(by).filter((c) => c !== big).flatMap((c) => by[c].map((x) => [x, c]));
         if (others.length) intrus.push({ id: l.id + ":in:" + i + ":" + hashStr(big).toString(36), group: big, members: by[big], others, exp: a.explanation });
       });
