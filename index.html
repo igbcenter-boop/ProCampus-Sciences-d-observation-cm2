@@ -1374,8 +1374,8 @@ function renderWidget(q) {
   else if (q.type === "write") renderWrite(q, w, st, L, showRes);
 }
 /* ---- Écrire la réponse ---- */
-/* Comparaison : on ignore les majuscules, les espaces en trop et la ponctuation finale, mais pas les accents (ils comptent en orthographe). */
-const normW = (s) => String(s).replace(/[’`]/g, "'").replace(/\s+/g, " ").trim().replace(/[ .!?;:]+$/, "").toLowerCase();
+/* Comparaison : on ignore les majuscules, les virgules, les espaces en trop et la ponctuation finale, mais pas les accents (ils comptent en orthographe). */
+const normW = (s) => String(s).replace(/[’`]/g, "'").replace(/[,«»"]/g, " ").replace(/\s+/g, " ").trim().replace(/[ .!?;:]+$/, "").toLowerCase();
 function renderWrite(q, w, st, L, showRes) {
   const res = showRes ? (correct(q, st) ? "is-ok" : "is-ko") : "";
   w.innerHTML = `${q.say ? `<button class="say-btn" id="say">${ICON.play} Écouter Madame Kaboré</button>` : ""}

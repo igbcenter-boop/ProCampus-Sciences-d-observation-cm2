@@ -1,5 +1,5 @@
 /* Liste des matières d'Œil de Parent by ProCampus (générée par build.py) */
-window.APP_VERSION = "202612061804";
+window.APP_VERSION = "202612061831";
 window.CATALOGUE = [
  {
   "id": "sciences",
@@ -42,8 +42,8 @@ window.CATALOGUE = [
   "soft": "#E8EBFA",
   "icon": "<path d=\"M4 7h16M4 12h11\"/><circle cx=\"18.5\" cy=\"12\" r=\"1.3\" fill=\"currentColor\"/><path d=\"M4 17h8\"/>",
   "product": "PCGRAM",
-  "ready": false,
-  "count": 0
+  "ready": true,
+  "count": 33
  },
  {
   "id": "conjugaison",
@@ -53,8 +53,8 @@ window.CATALOGUE = [
   "soft": "#FAE5EF",
   "icon": "<path d=\"M4 6l4 12 4-12\"/><path d=\"M14 18V8a3 3 0 0 1 6 0\"/>",
   "product": "PCCONJ",
-  "ready": false,
-  "count": 0
+  "ready": true,
+  "count": 31
  },
  {
   "id": "orthographe",
@@ -64,8 +64,8 @@ window.CATALOGUE = [
   "soft": "#FDEBE7",
   "icon": "<path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"m13.5 6.5 4 4\"/>",
   "product": "PCORTH",
-  "ready": false,
-  "count": 0
+  "ready": true,
+  "count": 27
  },
  {
   "id": "vocabulaire",
@@ -75,8 +75,8 @@ window.CATALOGUE = [
   "soft": "#F0E9FD",
   "icon": "<rect x=\"3\" y=\"5\" width=\"8\" height=\"6\" rx=\"1.5\"/><rect x=\"13\" y=\"5\" width=\"8\" height=\"6\" rx=\"1.5\"/><rect x=\"7\" y=\"13\" width=\"10\" height=\"6\" rx=\"1.5\"/>",
   "product": "PCVOCA",
-  "ready": false,
-  "count": 0
+  "ready": true,
+  "count": 23
  },
  {
   "id": "expression",
