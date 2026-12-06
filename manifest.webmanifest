@@ -1,7 +1,7 @@
 {
- "name": "ProCampus : Sciences d'observation CM2",
- "short_name": "ProCampus CM2",
- "description": "Révision des 59 leçons de sciences d'observation CM2 pour le CEP, avec suivi des parents.",
+ "name": "Œil de Parent by ProCampus",
+ "short_name": "Œil de Parent",
+ "description": "Toutes les matières du CM2 pour préparer le CEP, avec le suivi des parents.",
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
