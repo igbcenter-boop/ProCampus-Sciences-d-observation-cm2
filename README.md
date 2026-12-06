@@ -20,6 +20,7 @@ Une matière n'apparaît comme disponible que lorsque son fichier existe dans `m
 
 - Un seul compte parent (mot de passe et code secret) et une seule liste d'enfants pour toutes les matières.
 - Pour chaque leçon : le cours lu par Madame Kaboré, trois façons de réviser avec les cartes, et des exercices interactifs (choix, vrai ou faux, intrus, remettre dans l'ordre, relier, glisser et ranger, mots à emboîter, réponse écrite, dictée). Les questions changent à chaque passage.
+- Réponse avec la voix (bouton micro) pour les questions de cours, les QCM, le vrai ou faux et les calculs ; jamais pour la dictée, l'orthographe et la conjugaison. Réglage dans l'espace parents. Nécessite internet.
 - Un examen blanc noté sur 20 dans chaque matière : questions de cours à rédiger, puis exercices et problèmes.
 - Un espace parents avec le bilan de chaque enfant, matière par matière.
 - Une activation par téléphone : un seul code ouvre toutes les matières, et il ne fonctionne que sur le téléphone pour lequel il a été créé.

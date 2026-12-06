@@ -688,6 +688,18 @@ mark.miss{background:#FFEBC2;color:#7A4A00;border-radius:6px;padding:0 3px;font-
 body.reduce-motion .rpl{display:none}
 @media (prefers-reduced-motion: reduce){.rpl{display:none}}
 
+
+/* ---------- Bouton micro ---------- */
+.mic-btn{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;margin-top:.8rem;min-height:50px;border-radius:16px;border:2px dashed #C5CCF3;background:rgba(255,255,255,.7);color:var(--indigo-deep);font-weight:700;font-size:.98rem;position:relative;overflow:hidden;transition:transform .2s var(--spring),background .2s,border-color .2s}
+.mic-btn i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--grad-indigo);color:#fff;box-shadow:0 6px 14px -6px rgba(52,67,201,.9);flex:none;position:relative}
+.mic-btn i svg{width:19px;height:19px}
+.mic-btn:active{transform:scale(.97)}
+.mic-btn.on{border-style:solid;border-color:#E5484D;background:#FFF1F1;color:#B3261E}
+.mic-btn.on i{background:linear-gradient(180deg,#F0605D,#D93A36);box-shadow:0 6px 14px -6px rgba(217,58,54,.9)}
+.mic-btn.on i::before,.mic-btn.on i::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid rgba(229,72,77,.55);animation:micPulse 1.2s ease-out infinite}
+.mic-btn.on i::after{animation-delay:.6s}
+@keyframes micPulse{from{transform:scale(.8);opacity:1}to{transform:scale(1.6);opacity:0}}
+.write-in+.mic-btn{margin-top:.7rem}
 </style>
 </head>
 <body>
@@ -880,7 +892,7 @@ function statusBadge(k, lid) {
 const KIND = {
   mcq: ["Choisis la bonne réponse", ICON.qmark], tf: ["Vrai ou faux", ICON.vf], intrus: ["Trouve l'intrus", ICON.odd],
   order: ["Remets dans l'ordre", ICON.list], match: ["Relie", ICON.link], classify: ["Glisse et range", ICON.sort],
-  cloze: ["Emboîte les mots", ICON.puzzle], img: ["Observe", ICON.eye], write: ["Écris la réponse", ICON.pen], dictee: ["Dictée", ICON.pen], open: ["Question de cours · réponds par écrit", ICON.pen],
+  cloze: ["Emboîte les mots", ICON.puzzle], img: ["Observe", ICON.eye], write: ["Écris la réponse", ICON.pen], dictee: ["Dictée", ICON.pen], open: ["Question de cours", ICON.pen],
 };
 const TF_PROMPTS = ["Vrai ou faux ?", "Cette affirmation est-elle juste ?", "Est-ce exact ?", "Vrai ou faux : lis bien avant de répondre."];
 const INTRUS_PROMPTS = [
@@ -1093,6 +1105,103 @@ function openUsable(c) {
   if (!sp.isEnum && keys > 9) return false;
   if (sp.isEnum && sp.parts.length > 7) return false;
   return gradeOpen(sp, c.a).ok;
+}
+
+/* ============ Répondre avec la voix (reconnaissance vocale du navigateur) ============ */
+const SRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let REC = null;
+const MIC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>`;
+/* La voix est une aide : jamais pour la dictée, l'orthographe et la conjugaison, où l'on note l'écriture. */
+function voiceAllowed(q) {
+  if (!SRec || S.settings.voice === false) return false;
+  const sid = SUBJ && SUBJ.id;
+  if (q && q.say) return false;
+  if (["orthographe", "conjugaison"].includes(sid)) return false;
+  if (q && q.type === "write" && ["grammaire", "vocabulaire", "expression"].includes(sid)) return false;
+  return !q || ["open", "write", "mcq", "intrus", "tf"].includes(q.type);
+}
+function stopListening() { if (REC) { try { REC.abort(); } catch (e) {} REC = null; } }
+window.addEventListener("hashchange", stopListening);
+function listen(btn, onText, onEnd) {
+  if (REC) { try { REC.stop(); } catch (e) {} return; }
+  const r = new SRec(); r.lang = "fr-FR"; r.interimResults = true; r.maxAlternatives = 1; r.continuous = false;
+  REC = r; let final = "";
+  const lab = btn.querySelector("span");
+  btn.classList.add("on"); lab.textContent = "Je t'écoute… parle maintenant"; FX.s("select"); FX.v(15);
+  r.onresult = (e) => { let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; final = t; if (onText) onText(t); };
+  r.onerror = (e) => {
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") toast("Autorise le micro pour répondre avec la voix.");
+    else if (e.error === "network") toast("La voix a besoin d'internet. Tu peux écrire ta réponse.");
+    else if (e.error === "no-speech") toast("Je n'ai rien entendu. Appuie et parle bien fort.");
+    else if (e.error !== "aborted") toast("Le micro ne marche pas ici. Écris ta réponse.");
+  };
+  r.onend = () => { REC = null; btn.classList.remove("on"); lab.textContent = btn.dataset.label; if (final) { FX.s("tap"); FX.v(10); } if (onEnd) onEnd(final.trim()); };
+  try { r.start(); } catch (e) { REC = null; btn.classList.remove("on"); lab.textContent = btn.dataset.label; }
+}
+/* « quatre mille cinq cents » -> 4500 ; « deux virgule cinq » -> 2,5 */
+const NW = { zero: 0, un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, onze: 11, douze: 12, treize: 13, quatorze: 14, quinze: 15, seize: 16, vingt: 20, vingts: 20, trente: 30, quarante: 40, cinquante: 50, soixante: 60, septante: 70, huitante: 80, nonante: 90 };
+function wordsToNum(ws) {
+  let total = 0, cur = 0, any = false;
+  for (const w of ws) {
+    if (w === "et") continue;
+    if (w in NW) { any = true; const v = NW[w]; if ((v === 20) && cur % 100 === 4) cur = cur - 4 + 80; else cur += v; }
+    else if (w === "cent" || w === "cents") { any = true; cur = (cur || 1) * 100; }
+    else if (w === "mille") { any = true; total += (cur || 1) * 1000; cur = 0; }
+    else if (w === "million" || w === "millions") { any = true; total += (cur || 1) * 1e6; cur = 0; }
+    else if (w === "milliard" || w === "milliards") { any = true; total += (cur || 1) * 1e9; cur = 0; }
+    else return null;
+  }
+  return any ? total + cur : null;
+}
+function voiceNum(t) {
+  if (/\d/.test(t)) return t.replace(/\s*virgule\s*/gi, ",");
+  const n = deacc(t).replace(/-/g, " ").replace(/[^a-z ]/g, " ").split(/\s+/).filter(Boolean);
+  const unitIdx = n.findIndex((w) => !(w in NW) && !["cent", "cents", "mille", "million", "millions", "milliard", "milliards", "et", "virgule"].includes(w));
+  const head = unitIdx < 0 ? n : n.slice(0, unitIdx); const tail = unitIdx < 0 ? [] : n.slice(unitIdx);
+  const vi = head.indexOf("virgule");
+  const a = wordsToNum(vi < 0 ? head : head.slice(0, vi)); const b = vi < 0 ? null : wordsToNum(head.slice(vi + 1));
+  if (a === null) return t;
+  const unitMap = { francs: "F", franc: "F", kilometres: "km", kilometre: "km", metres: "m", metre: "m", kilos: "kg", kilogrammes: "kg", litres: "L", litre: "L", hectares: "ha", heures: "h", minutes: "min" };
+  const u = tail.length ? (unitMap[tail.join(" ")] || tail.join(" ")) : "";
+  return String(a) + (b !== null ? "," + b : "") + (u ? " " + u : "");
+}
+/* Quelle option l'enfant a-t-il dite ? */
+function voicePick(q, t) {
+  const n = deacc(t).replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  if (q.type === "tf") { if (/\b(vrai|oui|juste|exact|correct)\b/.test(n)) return true; if (/\b(faux|non|fausse)\b/.test(n)) return false; return null; }
+  const L = { a: 0, ah: 0, b: 1, be: 1, bee: 1, c: 2, ce: 2, se: 2, d: 3, de: 3, e: 4 };
+  const m = n.match(/^(?:la |le |reponse |je choisis |c est la |c est )?(a|ah|b|be|bee|c|ce|se|d|de|e)$/);
+  if (m && L[m[1]] < q.options.length) return L[m[1]];
+  const sw = openWords(voiceNum(t));
+  const scores = q.options.map((o) => { const ks = openWords(o).filter(openKey); const ks2 = ks.length ? ks : openWords(o); if (!ks2.length) return 0; let h = 0; ks2.forEach((k) => { if (sw.some((s) => openMatch(k, s))) h++; }); return h / ks2.length; });
+  const best = Math.max(...scores); if (best < 0.5) return null;
+  const idx = scores.indexOf(best); return scores.filter((s) => s === best).length > 1 ? null : idx;
+}
+function micButton(label) { const b = document.createElement("button"); b.type = "button"; b.className = "mic-btn"; b.dataset.label = label; b.innerHTML = `<i>${MIC}</i><span>${label}</span>`; return b; }
+/* Micro sous une zone de texte : la phrase dite s'écrit dans la réponse (l'enfant peut ensuite la corriger) */
+function micInto(el, after, opts = {}) {
+  const b = micButton(opts.label || "Répondre avec la voix"); after.after(b);
+  b.onclick = () => {
+    const before = el.value.trim();
+    listen(b, (t) => {
+      let v = t.trim(); if (opts.num) v = voiceNum(v); else if (!before) v = v.charAt(0).toUpperCase() + v.slice(1);
+      el.value = opts.replace ? v : (before ? before + (/[.,;!?]$/.test(before) ? " " : ", ") : "") + v;
+      el.dispatchEvent(new Event("input"));
+    }, () => { try { el.focus(); } catch (e) {} });
+  };
+  return b;
+}
+function addVoice(q, w, st) {
+  if (!voiceAllowed(q)) return;
+  if (q.type === "open") { const nb = $(".notebook", w); if (nb) micInto($("#oin", w), nb); return; }
+  if (q.type === "write") { const inp = $("#win", w); if (inp) micInto(inp, inp, { num: /\d/.test(q.answers[0]), replace: true, label: "Dire ma réponse" }); return; }
+  const b = micButton("Dire ma réponse"); w.appendChild(b);
+  b.onclick = () => listen(b, null, (t) => {
+    if (!t) return;
+    const i = voicePick(q, t);
+    if (i === null) { toast(`J'ai entendu « ${t} ». Réessaie, ou touche ta réponse.`); return; }
+    st.sel = i; renderWidget(q); refreshCheck(); toast(`J'ai entendu « ${t} »`);
+  });
 }
 
 /* ============ Sons ============ */
@@ -1589,6 +1698,7 @@ function cardsWrite(l) {
     bindBack();
     const wa = $("#wa"); wa.closest(".q-body").querySelector(".write-area").outerHTML = `<div class="notebook"><textarea id="wa" rows="3" spellcheck="false" placeholder="J'écris ma réponse ici…"></textarea></div>`;
     $("#show").textContent = "Vérifier";
+    if (voiceAllowed(null)) micInto($("#wa"), $("#wa").closest(".notebook"));
     $("#show").onclick = () => {
       const mine = $("#wa").value.trim();
       if (!mine) { $("#wa").focus(); return; }
@@ -1739,6 +1849,7 @@ function renderWidget(q) {
   else if (q.type === "cloze") renderCloze(q, w, st, L, showRes);
   else if (q.type === "write") renderWrite(q, w, st, L, showRes);
   else if (q.type === "open") renderOpen(q, w, st, L, showRes);
+  if (!L) addVoice(q, w, st);
 }
 /* ---- Question de cours : l'élève rédige sa réponse sur une page de cahier ---- */
 function openHint(sp) {
@@ -1928,6 +2039,7 @@ function renderCloze(q, w, st, L, showRes) {
 /* ---- Vérifier ---- */
 function check() {
   const R = RUN; const q = R.qs[R.i]; if (!answered(q, R.st)) return;
+  stopListening();
   const ok = correct(q, R.st); R.results[R.i] = ok; R.locked = true;
   R.pts = R.pts || []; R.pts[R.i] = ok ? 1 : q.type === "open" && R.st.g ? Math.floor(R.st.g.score * 2) / 4 : 0;
   R.answers[R.i] = q.type === "open" || q.type === "write" ? R.st.txt : null;
@@ -2064,6 +2176,7 @@ function viewParents() {
     <section class="section panel"><h2 style="margin-bottom:.3rem">Réglages</h2>
       <div class="settings-row"><span>Taille du texte</span><span class="seg" role="group" aria-label="Taille du texte">${[[0.92, "A-"], [1, "A"], [1.12, "A+"]].map(([v, t]) => `<button aria-pressed="${S.settings.scale === v}" data-scale="${v}">${t}</button>`).join("")}</span></div>
       <div class="settings-row"><span>Sons</span><button class="switch" role="switch" aria-checked="${S.settings.sound}" id="sw-sound" aria-label="Sons"></button></div>
+      <div class="settings-row"><span>Répondre avec la voix<span class="tiny" style="display:block">${SRec ? "Bouton micro sur les questions (internet nécessaire). Jamais pour la dictée, l'orthographe et la conjugaison." : "Ce navigateur ne permet pas la voix."}</span></span><button class="switch" role="switch" aria-checked="${S.settings.voice !== false && !!SRec}" id="sw-voice" aria-label="Répondre avec la voix" ${SRec ? "" : "disabled"}></button></div>
       <div class="settings-row"><span>Vibrations</span><button class="switch" role="switch" aria-checked="${S.settings.haptics !== false}" id="sw-hap" aria-label="Vibrations"></button></div>
       <div class="settings-row"><span>Animations</span><button class="switch" role="switch" aria-checked="${S.settings.motion}" id="sw-motion" aria-label="Animations"></button></div>
       <div class="settings-row"><span>Profil de ${esc(k.name)}</span><span style="display:flex;gap:.4rem"><button class="btn btn-ghost btn-sm" id="rename">Renommer</button><button class="btn btn-ghost btn-sm" id="del" style="color:var(--ko)">Supprimer</button></span></div>
@@ -2078,6 +2191,7 @@ function viewParents() {
   $("#add-kid").onclick = () => viewWelcome(true);
   $$("[data-scale]").forEach((b) => b.onclick = () => { S.settings.scale = +b.dataset.scale; applySettings(); save(); viewParents(); });
   $("#sw-sound").onclick = () => { S.settings.sound = !S.settings.sound; save(); viewParents(); };
+  $("#sw-voice").onclick = () => { S.settings.voice = S.settings.voice === false; save(); viewParents(); };
   $("#sw-hap").onclick = () => { S.settings.haptics = S.settings.haptics === false; save(); if (S.settings.haptics) FX.v(30); viewParents(); };
   $("#sw-motion").onclick = () => { S.settings.motion = !S.settings.motion; applySettings(); save(); viewParents(); };
   $("#rename").onclick = () => { const n = prompt("Nouveau prénom", k.name); if (n && n.trim()) { k.name = n.trim().slice(0, 24); save(); updateTopbar(); viewParents(); } };
