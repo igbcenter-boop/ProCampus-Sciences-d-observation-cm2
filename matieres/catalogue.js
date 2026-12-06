@@ -1,5 +1,5 @@
 /* Liste des matières d'Œil de Parent by ProCampus (générée par build.py) */
-window.APP_VERSION = "202612062318";
+window.APP_VERSION = "202612062325";
 window.CATALOGUE = [
  {
   "id": "sciences",
