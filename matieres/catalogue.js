@@ -1,6 +1,11 @@
 /* Liste des matières d'Œil de Parent by ProCampus, par classe (préscolaire, CP, CE, CM) */
-window.APP_VERSION = "202612070743";
+window.APP_VERSION = "202612070750";
 window.NIVEAUX = [
+ {
+  "id": "cp1",
+  "name": "CP1",
+  "product": "PCCP1"
+ },
  {
   "id": "cp2",
   "name": "CP2",
@@ -714,8 +719,86 @@ window.CATALOGUE = [
   "icon": "<rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2\"/><path d=\"M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18h8\" stroke-width=\"2.2\"/>",
   "product": "PCCP2",
   "ready": true,
-  "count": 15,
+  "count": 16,
   "level": "cp2",
+  "base": "arithmetique"
+ },
+ {
+  "id": "cp1-sciences",
+  "name": "Exercices sensoriels",
+  "group": "Éveil",
+  "color": "#0E9483",
+  "soft": "#DFF4F1",
+  "icon": "<path d=\"M9 3h4l-1 7h-2z\"/><path d=\"M11 10v3\"/><path d=\"M6 21h12M8 21a7 7 0 0 1 9-9\"/>",
+  "product": "PCCP1",
+  "ready": true,
+  "count": 10,
+  "level": "cp1",
+  "base": "sciences"
+ },
+ {
+  "id": "cp1-ecm",
+  "name": "Éducation civique et morale",
+  "group": "Éveil",
+  "color": "#2B3A9E",
+  "soft": "#E8EBFA",
+  "icon": "<path d=\"M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z\"/><path d=\"M9 12l2 2 4-4\"/>",
+  "product": "PCCP1",
+  "ready": true,
+  "count": 20,
+  "level": "cp1",
+  "base": "ecm"
+ },
+ {
+  "id": "cp1-orthographe",
+  "name": "Lecture",
+  "group": "Français",
+  "color": "#E2553D",
+  "soft": "#FDEBE7",
+  "icon": "<path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"m13.5 6.5 4 4\"/>",
+  "product": "PCCP1",
+  "ready": true,
+  "count": 15,
+  "level": "cp1",
+  "base": "orthographe"
+ },
+ {
+  "id": "cp1-vocabulaire",
+  "name": "Écriture",
+  "group": "Français",
+  "color": "#7C3AED",
+  "soft": "#F0E9FD",
+  "icon": "<rect x=\"3\" y=\"5\" width=\"8\" height=\"6\" rx=\"1.5\"/><rect x=\"13\" y=\"5\" width=\"8\" height=\"6\" rx=\"1.5\"/><rect x=\"7\" y=\"13\" width=\"10\" height=\"6\" rx=\"1.5\"/>",
+  "product": "PCCP1",
+  "ready": true,
+  "count": 7,
+  "level": "cp1",
+  "base": "vocabulaire"
+ },
+ {
+  "id": "cp1-expression",
+  "name": "Expression orale",
+  "group": "Français",
+  "color": "#0E7490",
+  "soft": "#DDF2F7",
+  "icon": "<path d=\"M4 5h16v10H9l-5 4z\"/><path d=\"M8 9h8M8 12h5\"/>",
+  "product": "PCCP1",
+  "ready": true,
+  "count": 14,
+  "level": "cp1",
+  "base": "expression"
+ },
+ {
+  "id": "cp1-arithmetique",
+  "name": "Mathématiques",
+  "group": "Mathématiques",
+  "color": "#E2553D",
+  "soft": "#FDEBE7",
+  "icon": "<rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2\"/><path d=\"M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18h8\" stroke-width=\"2.2\"/>",
+  "product": "PCCP1",
+  "ready": true,
+  "count": 15,
+  "level": "cp1",
   "base": "arithmetique"
  }
 ];
