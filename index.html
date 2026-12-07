@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1C2675">
-<meta name="description" content="Œil de Parent by ProCampus : toutes les matières du CE1 au CM2 (CEP), avec cours, cartes, exercices interactifs, examens blancs et suivi des parents.">
+<meta name="description" content="Œil de Parent by ProCampus : toutes les matières de la petite section au CM2 (CEP), avec cours, cartes, exercices interactifs, examens blancs et suivi des parents.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Œil de Parent">
@@ -402,7 +402,8 @@ body.focus-mode .shell{padding-bottom:0}
 .settings-row:last-child{border-bottom:0}
 .seg{display:inline-flex;background:#EEF0F6;border-radius:12px;padding:3px}
 .seg button{border:0;background:none;border-radius:9px;min-width:44px;min-height:36px;font-weight:700}
-.lvl-seg{display:flex;margin-top:.4rem}.lvl-seg button{flex:1}
+.lvl-select{font:inherit;font-weight:700;border:1px solid #D9DCE8;border-radius:10px;padding:.45rem .6rem;background:var(--surface);min-height:40px}
+.lvl-seg{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.4rem}.lvl-seg button{flex:1 0 3.6rem}
 .seg button[aria-pressed="true"]{background:var(--surface);box-shadow:0 1px 3px rgba(27,30,60,.15)}
 .switch{width:52px;height:30px;border-radius:99px;background:var(--line-2);border:0;position:relative;transition:background .2s;flex:none}
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
@@ -831,11 +832,17 @@ const ILLUS = {
 /* ============ Matières ============ */
 const CATALOGUE = window.CATALOGUE || [];
 const CAT_BY_ID = Object.fromEntries(CATALOGUE.map((c) => [c.id, c]));
-/* Classes (CE1, CE2, CM1, CM2) : chaque matière appartient à une classe ; chaque enfant est inscrit dans une classe. */
+/* Classes (PS, MS, GS, CP1, CP2, CE1, CE2, CM1, CM2) : chaque matière appartient à une classe ; chaque enfant est inscrit dans une classe. */
 const NIVEAUX = window.NIVEAUX || [{ id: "cm2", name: "CM2", product: "PCPACK", exam: "CEP" }];
 const NIV_BY_ID = Object.fromEntries(NIVEAUX.map((n) => [n.id, n]));
 const levelOf = (id) => (CAT_BY_ID[id] && CAT_BY_ID[id].level) || "cm2";
 const levelName = (lv) => (NIV_BY_ID[lv] || { name: String(lv || "").toUpperCase() }).name;
+/* « du CP1 / de la petite section », « le CP1 / la petite section », « en CP1 / en petite section » */
+const lvFull = (lv) => (NIV_BY_ID[lv] && NIV_BY_ID[lv].full) || null;
+const lvDu = (lv) => lvFull(lv) ? "de la " + lvFull(lv).toLowerCase() : "du " + levelName(lv);
+const lvLe = (lv) => lvFull(lv) ? "la " + lvFull(lv).toLowerCase() : "le " + levelName(lv);
+const lvEn = (lv) => "en " + (lvFull(lv) ? lvFull(lv).toLowerCase() : levelName(lv));
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const subjBase = (id) => (CAT_BY_ID[id] && CAT_BY_ID[id].base) || id;
 const kidLevel = (k) => (k && k.level) || "cm2";
 const examName = (lv) => lv === "cm2" ? "Examen blanc CEP" : "Examen blanc " + levelName(lv);
@@ -1471,7 +1478,7 @@ function viewHub() {
   const lv = kidLevel(k); const CL = CATALOGUE.filter((c) => (c.level || "cm2") === lv);
   const groups = [...new Set(CL.map((c) => c.group))];
   mount(`<section class="hello"><h1>${hello}, ${esc(k.name)}</h1><p class="muted">${levelName(lv)} · Choisis la matière que tu veux réviser.</p></section>${installCard()}
-    ${!CL.length ? `<p class="muted" style="margin-top:1.2rem">Les matières du ${levelName(lv)} arrivent bientôt.</p>` : !hasLevelLicence(lv) ? `<div class="advice" style="margin-top:1rem">${ICON.lock}<p>Le ${levelName(lv)} n'est pas encore activé sur ce téléphone. <button class="link-btn" data-go="#/activer/niveau-${lv}">Activer le ${levelName(lv)}</button></p></div>` : ""}
+    ${!CL.length ? `<p class="muted" style="margin-top:1.2rem">Les matières ${lvDu(lv)} arrivent bientôt.</p>` : !hasLevelLicence(lv) ? `<div class="advice" style="margin-top:1rem">${ICON.lock}<p>${cap(lvLe(lv))} n'est pas encore activé sur ce téléphone. <button class="link-btn" data-go="#/activer/niveau-${lv}">Activer ${lvLe(lv)}</button></p></div>` : ""}
     ${groups.map((g) => `<section class="subj-group"><h2>${esc(g)}</h2><div class="subjects">${CL.filter((c) => c.group === g).map((c) => {
       const lic = c.ready && hasLicence(c.id); const st = subjStats(k, c.id);
       const tag = !c.ready ? `<span class="tag">Bientôt</span>` : !lic ? `<span class="tag lock">À activer</span>` : "";
@@ -1818,6 +1825,7 @@ function drawQ() {
     <div class="q-body view" id="qb">
       <span class="q-kind">${kicon} ${kname}</span>${lessonName}
       <h2 class="q-prompt" id="qp">${esc(q.prompt)}</h2>
+      ${isYoung() ? `<button class="say-btn" id="sayq">${ICON.play} Écouter la question</button>` : ""}
       ${q.type === "tf" ? `<p class="q-ctx">${esc(q.ctx)}</p>` : ""}
       ${HELP[q.type] ? `<p class="q-help">${HELP[q.type]}</p>` : ""}
       <div id="w"></div>
@@ -1827,6 +1835,15 @@ function drawQ() {
   renderWidget(q);
   refreshCheck();
   $("#check").onclick = check;
+  const sq = $("#sayq"); if (sq) sq.onclick = () => speak(qSpeech(q), 0.85);
+}
+/* Petites classes (préscolaire, CP) : Madame Kaboré lit la question et les réponses aux enfants qui ne lisent pas encore. */
+const YOUNG = ["ps", "ms", "gs", "cp1", "cp2"];
+const isYoung = () => !!SUBJ && YOUNG.includes(levelOf(SUBJ.id));
+function qSpeech(q) {
+  let t = q.type === "tf" ? (q.statement || q.prompt) : q.prompt;
+  if (q.options && q.options.length) t += ". " + q.options.map((o, i) => `Réponse ${"ABCDE"[i]} : ${o}`).join(". ");
+  return t;
 }
 const HELP = {
   order: "Fais glisser les étiquettes avec la poignée, ou utilise les flèches.",
@@ -2189,7 +2206,7 @@ function viewParents() {
           <span role="cell"><b>${s.m}</b>/${LESSONS.length}</span><span role="cell">${s.avg === null ? "—" : s.avg + " %"}</span><span role="cell">${fmtMin(s.mins)}</span>
           <span role="cell" class="${s.last && (Date.now() - s.last) > 3 * 86400000 ? "late" : ""}">${s.last ? fmtDate(s.last) : "Jamais"}</span></button>`; }).join("")}
       </div><p class="tiny" style="margin-top:.5rem">Touchez un enfant pour voir son bilan détaillé ci-dessous.</p></section>` : ""}
-    <section class="section"><h2 style="margin-bottom:.7rem">Toutes les matières du ${levelName(kidLevel(k))}</h2>
+    <section class="section"><h2 style="margin-bottom:.7rem">Toutes les matières ${lvDu(kidLevel(k))}</h2>
       <div class="kids-table" role="table" aria-label="Bilan par matière">
         <div class="kt-row kt-head" role="row"><span role="columnheader">Matière</span><span role="columnheader">Maîtrisées</span><span role="columnheader">Moyenne</span><span role="columnheader">Temps</span><span role="columnheader">Examen</span></div>
         ${CATALOGUE.filter((c) => c.ready && hasLicence(c.id) && (c.level || "cm2") === kidLevel(k)).map((c) => { const s = subjStats(k, c.id); return `<button class="kt-row ${c.id === SUBJ.id ? "on" : ""}" role="row" data-psubj="${c.id}" aria-label="Voir le bilan en ${esc(c.name)}">
@@ -2225,7 +2242,7 @@ function viewParents() {
       <div class="settings-row"><span>Répondre avec la voix<span class="tiny" style="display:block">${SRec ? "Bouton micro sur les questions (internet nécessaire). Jamais pour la dictée, l'orthographe et la conjugaison." : "Ce navigateur ne permet pas la voix."}</span></span><button class="switch" role="switch" aria-checked="${S.settings.voice !== false && !!SRec}" id="sw-voice" aria-label="Répondre avec la voix" ${SRec ? "" : "disabled"}></button></div>
       <div class="settings-row"><span>Vibrations</span><button class="switch" role="switch" aria-checked="${S.settings.haptics !== false}" id="sw-hap" aria-label="Vibrations"></button></div>
       <div class="settings-row"><span>Animations</span><button class="switch" role="switch" aria-checked="${S.settings.motion}" id="sw-motion" aria-label="Animations"></button></div>
-      <div class="settings-row"><span>Classe de ${esc(k.name)}</span><span class="seg" role="group" aria-label="Classe">${NIVEAUX.map((n) => `<button aria-pressed="${kidLevel(k) === n.id}" data-setlvl="${n.id}">${n.name}</button>`).join("")}</span></div>
+      <div class="settings-row"><span>Classe de ${esc(k.name)}</span><select class="lvl-select" id="setlvl" aria-label="Classe">${NIVEAUX.map((n) => `<option value="${n.id}" ${kidLevel(k) === n.id ? "selected" : ""}>${n.name}</option>`).join("")}</select></div>
       <div class="settings-row"><span>Profil de ${esc(k.name)}</span><span style="display:flex;gap:.4rem"><button class="btn btn-ghost btn-sm" id="rename">Renommer</button><button class="btn btn-ghost btn-sm" id="del" style="color:var(--ko)">Supprimer</button></span></div>
       <div class="settings-row"><span>Compte parent<span class="tiny" style="display:block">${esc(S.parent.login)}</span></span><span style="display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end"><button class="btn btn-ghost btn-sm" id="chg-pw">Mot de passe</button><button class="btn btn-ghost btn-sm" id="chg-secret">Code secret</button></span></div>
       <div class="settings-row"><span>Code de ce téléphone</span><b style="font-size:.88rem">${esc(S.device)}</b></div>
@@ -2235,7 +2252,7 @@ function viewParents() {
   bindGo();
   const reopen = () => { const lv = kidLevel(kid()); if (SUBJ && levelOf(SUBJ.id) === lv) return viewParents(); const c = CATALOGUE.find((x) => x.ready && hasLicence(x.id) && (x.level || "cm2") === lv); if (!c) return viewParents(); openSubject(c.id, () => { PARENT_OPEN = true; updateTopbar(); viewParents(); }); };
   $$("[data-kid]").forEach((b) => b.onclick = () => { S.active = b.dataset.kid; save(); updateTopbar(); reopen(); });
-  $$("[data-setlvl]").forEach((b) => b.onclick = () => { if (kidLevel(k) === b.dataset.setlvl) return; if (!confirm(`Inscrire ${k.name} en ${levelName(b.dataset.setlvl)} ? Son suivi des autres classes est conservé.`)) return; k.level = b.dataset.setlvl; save(); updateTopbar(); reopen(); toast(k.name + " est maintenant en " + levelName(k.level) + "."); });
+  const sl = $("#setlvl"); if (sl) sl.onchange = () => { const v = sl.value; if (kidLevel(k) === v) return; if (!confirm(`Inscrire ${k.name} ${lvEn(v)} ? Son suivi des autres classes est conservé.`)) { sl.value = kidLevel(k); return; } k.level = v; save(); updateTopbar(); reopen(); toast(k.name + " est maintenant " + lvEn(k.level) + "."); };
   $$("[data-psubj]").forEach((b) => b.onclick = () => { const id = b.dataset.psubj; if (id === SUBJ.id) return; openSubject(id, () => { PARENT_OPEN = true; updateTopbar(); viewParents(); }); });
   $("#add-kid").onclick = () => viewWelcome(true);
   $$("[data-scale]").forEach((b) => b.onclick = () => { S.settings.scale = +b.dataset.scale; applySettings(); save(); viewParents(); });
@@ -2312,7 +2329,7 @@ const levelOfProduct = (p) => { const n = NIVEAUX.find((x) => x.product === p); 
 const hasLevelLicence = (lv) => Object.keys(LIC).some((p) => levelOfProduct(p) === lv);
 const hasLicence = (id) => hasLevelLicence(levelOf(id));
 const allProducts = () => [...new Set([PACK, ...NIVEAUX.map((n) => n.product), ...CATALOGUE.map((c) => c.product)])];
-const activatedMsg = (p) => "Toutes les matières du " + levelName(levelOfProduct(p)) + " sont activées";
+const activatedMsg = (p) => "Toutes les matières " + lvDu(levelOfProduct(p)) + " sont activées";
 async function tryActivate(code) {
   for (const p of allProducts()) if (await verifyLicence(S.device, code, p)) { S.licences[p] = code; LIC[p] = true; save(); return p; }
   return null;
@@ -2367,7 +2384,7 @@ function viewActivate(subjId, canBack = false) {
     ${canBack ? `<button class="icon-btn" data-go="#/matieres" aria-label="Retour aux matières" style="margin-bottom:1.2rem">${ICON.back}</button>` : ""}
     <div class="eye-mark">${EYE}</div>
     <h1>${anyLicence() ? "Activer une classe" : "Bienvenue sur Œil de Parent by ProCampus"}</h1>
-    <p>${anyLicence() ? `${lvName && !hasLevelLicence(lvWanted) ? `Le ${lvName} n'est pas encore activé sur ce téléphone. ` : ""}Chaque classe a son code d'activation, qui ouvre toutes ses matières. Envoyez le code de ce téléphone à Pro Campus en précisant la classe.` : "Toutes les matières du CE1 au CM2, et le suivi des parents. Chaque classe a son code d'activation, qui ouvre toutes ses matières, pour un téléphone : envoyez le code de ce téléphone à Pro Campus en précisant la classe."}</p>
+    <p>${anyLicence() ? `${lvName && !hasLevelLicence(lvWanted) ? `${cap(lvLe(lvWanted))} n'est pas encore activé${lvFull(lvWanted) ? "e" : ""} sur ce téléphone. ` : ""}Chaque classe a son code d'activation, qui ouvre toutes ses matières. Envoyez le code de ce téléphone à Pro Campus en précisant la classe.` : "Toutes les matières de la maternelle au CM2, et le suivi des parents. Chaque classe a son code d'activation, qui ouvre toutes ses matières, pour un téléphone : envoyez le code de ce téléphone à Pro Campus en précisant la classe."}</p>
     ${anyLicence() ? "" : installCard()}
     <div class="device-box"><span class="tiny">Code de ce téléphone</span><b id="dev">${esc(S.device)}</b>
       <div class="two" style="margin-top:.7rem"><button class="btn btn-soft btn-sm" id="copy-dev">Copier</button><a class="btn btn-ok btn-sm" id="wa" target="_blank" rel="noopener">WhatsApp</a></div></div>
@@ -2378,7 +2395,7 @@ function viewActivate(subjId, canBack = false) {
     </form>
     <p class="tiny" style="margin-top:1.2rem">Une copie de l'application ne fonctionne pas sur un autre téléphone : chaque téléphone a son propre code.</p>`);
   bindGo(); bindInstall();
-  const msg = `Bonjour Pro Campus, je souhaite activer Œil de Parent (toutes les matières du ${lvName || "…"}). Code de mon téléphone : ${S.device}`;
+  const msg = `Bonjour Pro Campus, je souhaite activer Œil de Parent (toutes les matières ${lvWanted ? lvDu(lvWanted) : "…"}). Code de mon téléphone : ${S.device}`;
   $("#wa").href = "https://wa.me/?text=" + encodeURIComponent(msg);
   $("#copy-dev").onclick = async () => { try { await navigator.clipboard.writeText(S.device); toast("Code copié"); } catch (e) { toast("Recopiez le code à la main : " + S.device); } };
   $("#act-form").onsubmit = async (e) => {

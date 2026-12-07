@@ -1,12 +1,12 @@
 # Œil de Parent by ProCampus
 
-Plateforme de révision du primaire au Burkina Faso (CE1, CE2, CM1 et CM2, jusqu'au CEP), avec le suivi des parents. Un produit Pro Campus.
+Plateforme de révision du primaire au Burkina Faso (petite, moyenne et grande section, CP1, CP2, CE1, CE2, CM1 et CM2, jusqu'au CEP), avec le suivi des parents. Un produit Pro Campus.
 
 **Adresse de l'application :** https://igbcenter-boop.github.io/oeil-de-parent/
 
 ## Les classes
 
-Chaque enfant est inscrit dans une classe (CE1, CE2, CM1 ou CM2), choisie à sa création et modifiable dans l'espace parents. Il ne voit que les matières de sa classe. Les fichiers d'une classe autre que le CM2 s'appellent `matieres/<classe>-<matière>.js` (par exemple `matieres/cm1-sciences.js`).
+Chaque enfant est inscrit dans une classe (PS, MS, GS, CP1, CP2, CE1, CE2, CM1 ou CM2), choisie à sa création et modifiable dans l'espace parents. Il ne voit que les matières de sa classe. Les fichiers d'une classe autre que le CM2 s'appellent `matieres/<classe>-<matière>.js` (par exemple `matieres/cm1-sciences.js`).
 
 ## Les matières du CM2
 
@@ -50,6 +50,11 @@ Un code par classe : il ouvre toutes les matières de cette classe, sur un seul 
 | CM2 | `PCPACK` | `PCPACK|PC-ABCDE-FGHJK` |
 | CM1 | `PCCM1` | `PCCM1|PC-ABCDE-FGHJK` |
 | CE2 | `PCCE2` | `PCCE2|PC-ABCDE-FGHJK` |
+| Petite section | `PCPS` | `PCPS|PC-ABCDE-FGHJK` |
+| Moyenne section | `PCMS` | `PCMS|PC-ABCDE-FGHJK` |
+| Grande section | `PCGS` | `PCGS|PC-ABCDE-FGHJK` |
+| CP1 | `PCCP1` | `PCCP1|PC-ABCDE-FGHJK` |
+| CP2 | `PCCP2` | `PCCP2|PC-ABCDE-FGHJK` |
 | CE1 | `PCCE1` | `PCCE1|PC-ABCDE-FGHJK` |
 
 Pour le CM2, les codes déjà vendus restent valables (`PCCM2|…` pour les Sciences, et les éventuels codes par matière `PCHIST|…`, etc.) : ils ouvrent tout le CM2, mais pas les autres classes.
@@ -59,3 +64,5 @@ Le générateur de codes d'activation est un outil privé de Pro Campus : il ne 
 ## Mettre à jour
 
 Après chaque changement, changer aussi le nom de version dans `sw.js` (ligne `const CACHE = ...`) et `APP_VERSION` dans `matieres/catalogue.js`, pour que les téléphones reçoivent la nouvelle version.
+
+Une classe n'apparaît dans l'application que lorsqu'au moins une de ses matières est prête. En préscolaire et au CP, chaque question a un bouton « Écouter la question » : Madame Kaboré lit la question et les réponses aux enfants qui ne lisent pas encore.
