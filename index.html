@@ -2436,7 +2436,7 @@ function viewParentSetup() {
     S.parent = { login, pw: p, secret: s, created: Date.now() }; save();
     PARENT_OPEN = true; viewWelcome(false, true);
   };
-  setTimeout(() => $("#ps-login").focus(), 50);
+  setTimeout(() => $("#ps-login")?.focus(), 50);
 }
 
 /* --- Connexion à l'espace parents --- */
@@ -2463,7 +2463,7 @@ function viewParentLogin() {
     else { S2.fails = (S2.fails || 0) + 1; if (S2.fails >= 5) { S2.lockUntil = Date.now() + 5 * 60000; S2.fails = 0; } save(); formError("Mot de passe incorrect."); }
   };
   $("#forgot").onclick = viewForgot;
-  setTimeout(() => $("#pl-pw").focus(), 50);
+  setTimeout(() => $("#pl-pw")?.focus(), 50);
 }
 function viewForgot() {
   gateShell(`
