@@ -1,5 +1,5 @@
 /* Liste des matières d'Œil de Parent by ProCampus, par classe (CE1, CE2, CM1, CM2) */
-window.APP_VERSION = "202612070626";
+window.APP_VERSION = "202612070711";
 window.NIVEAUX = [
  {
   "id": "ce1",
@@ -487,10 +487,36 @@ window.CATALOGUE = [
   "soft": "#DFF4F1",
   "icon": "<path d=\"M9 3h4l-1 7h-2z\"/><path d=\"M11 10v3\"/><path d=\"M6 21h12M8 21a7 7 0 0 1 9-9\"/>",
   "product": "PCCE1",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 19,
   "level": "ce1",
   "base": "sciences"
+ },
+ {
+  "id": "ce1-histoire",
+  "name": "Histoire",
+  "group": "Éveil",
+  "color": "#C9770F",
+  "soft": "#FCEFD9",
+  "icon": "<path d=\"M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z\"/><path d=\"M6 4a2 2 0 0 0-2 2v2h2M9.5 9h6M9.5 13h6\"/>",
+  "product": "PCCE1",
+  "ready": true,
+  "count": 15,
+  "level": "ce1",
+  "base": "histoire"
+ },
+ {
+  "id": "ce1-geographie",
+  "name": "Géographie",
+  "group": "Éveil",
+  "color": "#2F8A41",
+  "soft": "#E3F2E5",
+  "icon": "<path d=\"M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z\"/><path d=\"M9 4v14M15 6v14\"/>",
+  "product": "PCCE1",
+  "ready": true,
+  "count": 16,
+  "level": "ce1",
+  "base": "geographie"
  },
  {
   "id": "ce1-ecm",
@@ -500,8 +526,8 @@ window.CATALOGUE = [
   "soft": "#E8EBFA",
   "icon": "<path d=\"M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z\"/><path d=\"M9 12l2 2 4-4\"/>",
   "product": "PCCE1",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 20,
   "level": "ce1",
   "base": "ecm"
  },
@@ -513,8 +539,8 @@ window.CATALOGUE = [
   "soft": "#E8EBFA",
   "icon": "<path d=\"M4 7h16M4 12h11\"/><circle cx=\"18.5\" cy=\"12\" r=\"1.3\" fill=\"currentColor\"/><path d=\"M4 17h8\"/>",
   "product": "PCCE1",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 21,
   "level": "ce1",
   "base": "grammaire"
  },
@@ -526,8 +552,8 @@ window.CATALOGUE = [
   "soft": "#FAE5EF",
   "icon": "<path d=\"M4 6l4 12 4-12\"/><path d=\"M14 18V8a3 3 0 0 1 6 0\"/>",
   "product": "PCCE1",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 28,
   "level": "ce1",
   "base": "conjugaison"
  },
@@ -539,8 +565,8 @@ window.CATALOGUE = [
   "soft": "#FDEBE7",
   "icon": "<path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"m13.5 6.5 4 4\"/>",
   "product": "PCCE1",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 17,
   "level": "ce1",
   "base": "orthographe"
  },
@@ -552,8 +578,8 @@ window.CATALOGUE = [
   "soft": "#F0E9FD",
   "icon": "<rect x=\"3\" y=\"5\" width=\"8\" height=\"6\" rx=\"1.5\"/><rect x=\"13\" y=\"5\" width=\"8\" height=\"6\" rx=\"1.5\"/><rect x=\"7\" y=\"13\" width=\"10\" height=\"6\" rx=\"1.5\"/>",
   "product": "PCCE1",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 14,
   "level": "ce1",
   "base": "vocabulaire"
  },
@@ -565,8 +591,8 @@ window.CATALOGUE = [
   "soft": "#DDF2F7",
   "icon": "<path d=\"M4 5h16v10H9l-5 4z\"/><path d=\"M8 9h8M8 12h5\"/>",
   "product": "PCCE1",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 16,
   "level": "ce1",
   "base": "expression"
  },
@@ -578,8 +604,8 @@ window.CATALOGUE = [
   "soft": "#FDEBE7",
   "icon": "<rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2\"/><path d=\"M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18h8\" stroke-width=\"2.2\"/>",
   "product": "PCCE1",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 14,
   "level": "ce1",
   "base": "arithmetique"
  },
@@ -591,8 +617,8 @@ window.CATALOGUE = [
   "soft": "#E5ECFD",
   "icon": "<rect x=\"3\" y=\"12\" width=\"8\" height=\"8\" rx=\"1\"/><circle cx=\"17\" cy=\"16\" r=\"4\"/><path d=\"M12 3l5 7H7z\"/>",
   "product": "PCCE1",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 17,
   "level": "ce1",
   "base": "geometrie"
  },
@@ -604,8 +630,8 @@ window.CATALOGUE = [
   "soft": "#FBEBD7",
   "icon": "<path d=\"M3 17 17 3l4 4L7 21z\"/><path d=\"M7 13l2 2M10 10l2 2M13 7l2 2\"/>",
   "product": "PCCE1",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 11,
   "level": "ce1",
   "base": "metrique"
  }
