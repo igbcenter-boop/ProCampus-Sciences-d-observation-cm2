@@ -731,6 +731,139 @@ body.reduce-motion .rpl{display:none}
 @keyframes lidLine{0%,12%{opacity:0}18%,26%{opacity:1}34%,50%{opacity:0}56%,64%{opacity:1}72%,100%{opacity:0}}
 @keyframes irLook{0%,80%{transform:none}90%{transform:translateX(12px)}100%{transform:none}}
 body.reduce-motion .eye-ic.blink *{animation:none!important}
+/* ===================== Page d'accueil : le chemin de l'école ===================== */
+body.landing-mode .shell{max-width:none;padding-bottom:0}
+body.landing-mode .bottom-nav,body.landing-mode .topbar{display:none}
+.ld{--night:#141B5C;--laterite:#B9502E;--earth:#E9C9A4;--borne-red:#C9302C;--sun:#F6B02C;color:var(--ink);overflow-x:hidden}
+.ld-wrap{max-width:1080px;margin:0 auto;padding:0 1.25rem}
+.ld-hero{position:relative;background:radial-gradient(120% 90% at 50% 115%,#3A49B8 0%,#1C2675 42%,var(--night) 100%);color:#fff;padding:1.1rem 0 0;overflow:hidden;isolation:isolate}
+.ld-top{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.ld-logo{display:flex;align-items:center;gap:.6rem;color:#fff;text-decoration:none}
+.ld-logo img{width:40px;height:40px;border-radius:12px;box-shadow:0 0 0 2px rgba(255,255,255,.18)}
+.ld-logo b{font-family:var(--font-d);font-size:1.2rem;font-weight:800;line-height:1;display:block}
+.ld-logo small{display:block;font-size:.75rem;opacity:.72}
+.ld-have{color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:.5rem .95rem;font:600 .85rem var(--font-b);cursor:pointer;min-height:40px}
+.ld-have:hover{background:rgba(255,255,255,.18)}
+.ld-hero-in{display:grid;gap:2rem;padding:2.6rem 0 0;align-items:end}
+.ld-h1{font-family:var(--font-d);font-weight:800;font-size:clamp(2.25rem,7.4vw,4.4rem);line-height:1.02;letter-spacing:-.025em;margin:0;max-width:13ch;text-wrap:balance}
+.ld-lead{font-size:clamp(1.02rem,2.4vw,1.2rem);line-height:1.6;max-width:36rem;margin:1.1rem 0 0;color:#DDE2FF}
+.ld-cta{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.7rem}
+.ld-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:0;border-radius:16px;font:700 1rem var(--font-b);padding:.95rem 1.35rem;min-height:52px;cursor:pointer;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
+.ld-btn-sun{background:var(--sun);color:#2A1E00;box-shadow:0 5px 0 #C98A12}
+.ld-btn-sun:hover{transform:translateY(-1px)}
+.ld-btn-sun:active{transform:translateY(3px);box-shadow:0 2px 0 #C98A12}
+.ld-btn-ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.4)}
+.ld-btn-ghost:hover{background:rgba(255,255,255,.08)}
+.ld-facts{display:flex;flex-wrap:wrap;gap:1.6rem 2.4rem;margin:2rem 0 0;padding:0;list-style:none}
+.ld-facts li b{display:block;font-family:var(--font-d);font-size:1.9rem;font-weight:800;line-height:1;color:#fff}
+.ld-facts li span{font-size:.86rem;color:#B9C1F2}
+/* paysage : le soleil se lève sur l'horizon et la route part vers l'école */
+.ld-land{position:relative;height:150px;margin-top:2.2rem}
+.ld-sun{position:absolute;left:50%;bottom:34px;width:170px;height:170px;margin-left:-85px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#FFE08A 0,#F6B02C 55%,rgba(246,176,44,0) 72%);animation:ld-rise 1.6s cubic-bezier(.2,.8,.2,1) both}
+.ld-hills{position:absolute;inset:auto 0 0 0;width:100%;height:120px;display:block}
+@keyframes ld-rise{from{transform:translateY(70px);opacity:0}to{transform:none;opacity:1}}
+.ld-hero-copy>*{animation:ld-in .8s cubic-bezier(.2,.8,.2,1) both}
+.ld-hero-copy>*:nth-child(2){animation-delay:.12s}.ld-hero-copy>*:nth-child(3){animation-delay:.22s}.ld-hero-copy>*:nth-child(4){animation-delay:.32s}
+@keyframes ld-in{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+/* la route et ses bornes */
+.ld-road-sec{background:var(--earth);background:linear-gradient(#E9C9A4,#EFD6B8 30%,#F4E4CF);padding:3rem 0 3.5rem;position:relative}
+.ld-h2{font-family:var(--font-d);font-weight:800;font-size:clamp(1.7rem,4.6vw,2.6rem);line-height:1.08;letter-spacing:-.02em;margin:0;color:#3B1F12;text-wrap:balance;max-width:20ch}
+.ld-sub{color:#6B4632;margin:.6rem 0 0;max-width:34rem;line-height:1.6}
+.ld-road{position:relative;margin-top:2.4rem;padding-left:58px}
+.ld-road::before{content:"";position:absolute;left:14px;top:0;bottom:0;width:30px;border-radius:15px;background:var(--laterite);box-shadow:inset 0 0 0 3px rgba(0,0,0,.06)}
+.ld-road::after{content:"";position:absolute;left:28px;top:14px;bottom:14px;width:2px;background:repeating-linear-gradient(#FFF6EA 0 14px,transparent 14px 28px);opacity:.85}
+.ld-cycle{position:relative;margin:2.2rem 0 .9rem;font-family:var(--font-d);font-weight:800;font-size:1.25rem;color:#3B1F12}
+.ld-cycle:first-child{margin-top:0}
+.ld-cycle small{display:block;font-family:var(--font-b);font-weight:500;font-size:.85rem;color:#7A5440}
+.ld-stop{position:relative;display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:start;background:#FFFCF7;border-radius:22px;padding:1rem 1rem 1.1rem;margin:0 0 .9rem;box-shadow:0 1px 0 rgba(59,31,18,.08),0 10px 24px -14px rgba(59,31,18,.35);border:1px solid rgba(59,31,18,.07)}
+.ld-stop::before{content:"";position:absolute;left:-44px;top:30px;width:16px;height:16px;border-radius:50%;background:#FFF6EA;border:4px solid var(--laterite);box-sizing:border-box}
+.ld-borne{width:64px;flex:none;text-align:center;font-family:var(--font-d)}
+.ld-borne .cap{display:block;background:var(--borne-red);color:#fff;font-weight:800;font-size:1.15rem;line-height:1;padding:.6rem 0 .5rem;border-radius:32px 32px 6px 6px}
+.ld-borne .base{display:block;background:#fff;border:2px solid #E6D8CC;border-top:0;border-radius:0 0 8px 8px;padding:.35rem 0 .4rem;font-weight:700;font-size:.82rem;color:#5B3A28;line-height:1.1}
+.ld-stop h3{font-family:var(--font-d);font-size:1.28rem;font-weight:800;margin:.1rem 0 0;color:#2A170D}
+.ld-stop p{margin:.3rem 0 0;color:#5B4336;font-size:.95rem;line-height:1.55;max-width:46ch}
+.ld-meta{margin-top:.55rem;font-size:.84rem;color:#8A6550}
+.ld-enter{margin-top:.85rem;display:inline-flex;align-items:center;gap:.45rem;background:var(--indigo);color:#fff;border:0;border-radius:14px;padding:.7rem 1.1rem;min-height:46px;font:700 .95rem var(--font-b);cursor:pointer;box-shadow:0 4px 0 var(--indigo-deep);transition:transform .12s ease}
+.ld-enter:hover{transform:translateY(-1px)}
+.ld-enter:active{transform:translateY(3px);box-shadow:0 1px 0 var(--indigo-deep)}
+.ld-enter.is-open{background:var(--ok);box-shadow:0 4px 0 #0E5F40}
+.ld-lock{display:block;margin-top:.45rem;font-size:.78rem;color:#8A6550}
+.ld-finish{position:relative;margin-top:1.6rem;background:var(--night);color:#fff;border-radius:22px;padding:1.3rem 1.2rem 1.35rem}
+.ld-finish::before{content:"";position:absolute;left:-50px;top:26px;width:28px;height:28px;border-radius:6px;background:conic-gradient(#fff 0 25%,#141B5C 0 50%,#fff 0 75%,#141B5C 0) 0 0/12px 12px;border:2px solid #fff}
+.ld-finish b{font-family:var(--font-d);font-size:1.5rem;font-weight:800;display:block;line-height:1.1}
+.ld-finish span{color:#C6CCF4;font-size:.95rem}
+.ld-stop,.ld-finish{transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.ld-pre .ld-stop:not(.on),.ld-pre .ld-finish:not(.on){opacity:0;transform:translateY(18px)}
+/* ce que l'enfant trouve */
+.ld-what{background:var(--surface);padding:3.2rem 0}
+.ld-what .ld-h2,.ld-parents .ld-h2{color:var(--indigo-deep)}
+.ld-what .ld-sub{color:var(--ink-2)}
+.ld-feats{display:grid;gap:1.6rem;margin:2rem 0 0;padding:0;list-style:none}
+.ld-feats li{display:grid;grid-template-columns:48px 1fr;gap:.9rem;align-items:start}
+.ld-feats i{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--indigo-soft);color:var(--indigo)}
+.ld-feats i svg{width:24px;height:24px}
+.ld-feats li:nth-child(2) i{background:var(--mango-soft);color:#A8700A}
+.ld-feats li:nth-child(3) i{background:var(--ok-soft);color:var(--ok)}
+.ld-feats li:nth-child(4) i{background:#FCE9E5;color:#B8452F}
+.ld-feats b{font-family:var(--font-d);font-size:1.12rem;display:block;color:var(--ink)}
+.ld-feats span{color:var(--ink-2);font-size:.95rem;line-height:1.55}
+.ld-parents{background:var(--indigo-soft);padding:3.2rem 0}
+.ld-steps{counter-reset:s;display:grid;gap:1rem;margin:1.8rem 0 0;padding:0;list-style:none}
+.ld-steps li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;gap:.8rem;align-items:start;font-size:.98rem;color:var(--ink-2);line-height:1.55}
+.ld-steps li::before{content:counter(s);width:40px;height:40px;border-radius:50%;background:var(--indigo);color:#fff;display:grid;place-items:center;font-family:var(--font-d);font-weight:800;font-size:1.1rem}
+.ld-steps b{color:var(--ink);display:block}
+.ld-end{background:var(--night);color:#fff;text-align:center;padding:3rem 0 2.4rem}
+.ld-end .ld-h2{color:#fff;margin:0 auto}
+.ld-end p{color:#C6CCF4;margin:.7rem auto 1.6rem;max-width:30rem}
+.ld-foot{margin-top:2.4rem;font-size:.82rem;color:#8F98D6}
+.ld :focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+@media (min-width:760px){
+  .ld-road{padding-left:0}
+  .ld-road::before{left:50%;margin-left:-17px;width:34px}
+  .ld-road::after{left:50%;margin-left:-1px}
+  .ld-row{display:grid;grid-template-columns:1fr 1fr;gap:0 96px}
+  .ld-row .ld-stop:nth-child(even){margin-top:4.2rem}
+  .ld-stop::before{left:auto;right:-58px}
+  .ld-row .ld-stop:nth-child(even)::before{right:auto;left:-58px}
+  .ld-cycle{text-align:center;background:var(--earth);background:#F1DCC2;margin-left:auto;margin-right:auto;width:max-content;max-width:100%;padding:.4rem 1rem;border-radius:12px}
+  .ld-finish{max-width:420px;margin:2rem auto 0;text-align:center}
+  .ld-finish::before{left:50%;top:-40px;margin-left:-14px}
+  .ld-feats{grid-template-columns:1fr 1fr;gap:2rem 3rem}
+  .ld-steps{grid-template-columns:repeat(3,1fr);gap:1.6rem}
+  .ld-land{height:190px}
+}
+.ld.view{padding:0;margin:0;max-width:none}
+.ld-stop,.ld-finish,.ld-cycle{z-index:1}
+.ld-stairs{display:none}
+@media (min-width:900px){
+  .ld-hero-in{grid-template-columns:1.25fr 1fr;gap:3rem}
+  .ld-stairs{display:flex;align-items:flex-end;gap:10px;justify-self:end;padding-bottom:.4rem;list-style:none;margin:0}
+  .ld-stairs li{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .ld-stairs button{border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;font-family:var(--font-d)}
+  .ld-stairs .cap{background:var(--borne-red);color:#fff;font-weight:800;font-size:.95rem;width:46px;padding:.45rem 0 .4rem;border-radius:23px 23px 4px 4px;text-align:center;transition:transform .15s ease}
+  .ld-stairs .post{background:#fff;width:46px;border-radius:0 0 6px 6px;opacity:.95}
+  .ld-stairs button:hover .cap,.ld-stairs button:focus-visible .cap{transform:translateY(-4px)}
+  .ld-stairs small{color:#B9C1F2;font:500 .72rem var(--font-b)}
+}
+body.landing-mode main{padding:0}
+body.landing-mode .shell{padding-top:0}
+.ld-stairs .post{width:34px!important}
+.ld-stairs .cap{width:44px!important}
+@media (max-width:759px){
+  .ld-road{padding-left:46px}
+  .ld-road::before{left:8px;width:26px}
+  .ld-road::after{left:20px}
+  .ld-stop{grid-template-columns:52px 1fr;gap:.8rem;padding:.9rem .9rem 1rem}
+  .ld-stop::before{left:-40px}
+  .ld-borne{width:52px}
+  .ld-borne .cap{font-size:1rem}
+  .ld-finish::before{left:-44px}
+}
+@media (prefers-reduced-motion:reduce){
+  .ld-sun,.ld-hero-copy>*{animation:none}
+  .ld-pre .ld-stop:not(.on),.ld-pre .ld-finish:not(.on){opacity:1;transform:none}
+  .ld-stop,.ld-finish,.ld-btn,.ld-enter{transition:none}
+}
 </style>
 </head>
 <body>
@@ -1369,7 +1502,7 @@ function setNav(tab) { $$(".bottom-nav a").forEach((a) => a.setAttribute("aria-c
 function render() {
   stopSpeech();
   if (cleanup) { cleanup(); cleanup = null; }
-  document.body.classList.remove("focus-mode");
+  document.body.classList.remove("focus-mode", "landing-mode");
   const parts = (location.hash.replace(/^#\/?/, "") || "accueil").split("/");
   const [r, a, b] = parts;
   if (r !== "parents") PARENT_OPEN = false;
@@ -1378,7 +1511,8 @@ function render() {
     tryActivate(c).then((p) => { if (p) { toast(activatedMsg(p)); go("#/matieres"); } else { toast("Ce code ne correspond pas à ce téléphone."); go("#/matieres"); } });
     return;
   }
-  if (!anyLicence()) return viewActivate(null);
+  if (r === "bienvenue") return viewLanding();
+  if (!anyLicence()) return r === "activer" ? viewActivate(a ? decodeURIComponent(a) : null, true) : viewLanding();
   if (r === "activer") return viewActivate(a ? decodeURIComponent(a) : null, true);
   if (!S.parent) return viewParentSetup();
   if (!S.kids.length) return viewWelcome(false, true);
@@ -1419,10 +1553,133 @@ function updateTopbar() {
 function mount(html, tab) { document.body.classList.remove("focus-mode"); app.innerHTML = `<div class="view">${html}</div>`; setNav(tab); }
 
 /* ============ Premier lancement ============ */
+/* ===================== Page d'accueil : le chemin de l'école, de la petite section au CEP ===================== */
+let PREF_LEVEL = null;
+const LD_INFO = {
+  ps: ["3 ans", "Les couleurs, les formes, les premiers nombres, la propreté et les comptines."],
+  ms: ["4 ans", "Parler et observer, compter jusqu'à cinq, tracer des ronds et des boucles."],
+  gs: ["5 ans", "Les premières lettres, les chiffres jusqu'à dix, la vie pratique et la technologie."],
+  cp1: ["6 ans", "Lire les voyelles et les consonnes, compter, reconnaître les couleurs et les formes."],
+  cp2: ["7 ans", "Les sons composés, les nombres jusqu'à cent, additionner et soustraire."],
+  ce1: ["8 ans", "Grammaire et conjugaison, les nombres jusqu'à 999, l'histoire et la géographie de chez nous."],
+  ce2: ["9 ans", "Les milliers, multiplier et diviser, les grands empires, les sciences d'observation."],
+  cm1: ["10 ans", "Les fractions, la géométrie, le système métrique et toutes les matières d'éveil."],
+  cm2: ["11 ans", "Toutes les matières du CEP, avec des examens blancs notés sur 20."],
+};
+const LD_CYCLES = [
+  ["La maternelle", "Apprendre en jouant", ["ps", "ms", "gs"]],
+  ["Le cours préparatoire", "Apprendre à lire, écrire et compter", ["cp1", "cp2"]],
+  ["Le cours élémentaire", "Consolider les bases", ["ce1", "ce2"]],
+  ["Le cours moyen", "Se préparer au CEP", ["cm1", "cm2"]],
+];
+function ldStats(lv) {
+  const cs = CATALOGUE.filter((c) => (c.level || "cm2") === lv && c.ready);
+  return { n: cs.reduce((a, c) => a + (c.count || 0), 0), m: cs.length };
+}
+function viewLanding() {
+  document.body.classList.add("focus-mode", "landing-mode");
+  const levels = NIVEAUX.map((n) => n.id).filter((id) => LD_INFO[id]);
+  const total = levels.reduce((a, lv) => a + ldStats(lv).n, 0);
+  const stop = (lv) => {
+    const st = ldStats(lv), open = hasLevelLicence(lv), full = lvFull(lv) || levelName(lv);
+    return `<article class="ld-stop" data-reveal id="etape-${lv}">
+      <div class="ld-borne" aria-hidden="true"><span class="cap">${esc(levelName(lv))}</span><span class="base">${LD_INFO[lv][0]}</span></div>
+      <div>
+        <h3>${esc(full)}</h3>
+        <p>${LD_INFO[lv][1]}</p>
+        <div class="ld-meta">${st.n} leçons dans ${st.m} matières</div>
+        <button class="ld-enter${open ? " is-open" : ""}" data-enter="${lv}">Entrer ${lvEn(lv)}</button>
+        ${open ? "" : `<span class="ld-lock">Un code d'activation ouvre toute la classe.</span>`}
+      </div>
+    </article>`;
+  };
+  app.innerHTML = `<div class="ld view">
+    <header class="ld-hero">
+      <div class="ld-wrap">
+        <div class="ld-top">
+          <a class="ld-logo" href="#/bienvenue" aria-label="Œil de Parent by ProCampus"><img src="icon-192.png" alt=""><span><b>Œil de Parent</b><small>by ProCampus</small></span></a>
+          <button class="ld-have" data-have>${anyLicence() ? "Ouvrir l'application" : "J'ai déjà un code"}</button>
+        </div>
+        <div class="ld-hero-in"><div class="ld-hero-copy">
+          <h1 class="ld-h1">Le chemin de l'école, de la petite section au CEP.</h1>
+          <p class="ld-lead">Des cours lus à voix haute par Madame Kaboré, des exercices corrigés, des cartes mémoire et des examens blancs. Pour chaque classe, de 3 à 12 ans, avec le suivi des parents.</p>
+          <div class="ld-cta"><a class="ld-btn ld-btn-sun" href="#chemin" data-scroll>Choisir la classe de mon enfant</a>${anyLicence() ? "" : `<button class="ld-btn ld-btn-ghost" data-have>Activer avec un code</button>`}</div>
+          <ul class="ld-facts"><li><b>9</b><span>classes, de PS à CM2</span></li><li><b>${total.toLocaleString("fr-FR")}</b><span>leçons lues à voix haute</span></li><li><b>3 à 12 ans</b><span>un chemin suivi pas à pas</span></li></ul>
+        </div>
+        <ul class="ld-stairs" aria-label="Les classes">${levels.map((lv, i) => `<li><button data-jump="${lv}" aria-label="${esc(lvFull(lv) || levelName(lv))}"><span class="cap">${esc(levelName(lv))}</span><span class="post" style="height:${12 + i * 12}px"></span></button><small>${LD_INFO[lv][0]}</small></li>`).join("")}</ul></div>
+      </div>
+      <div class="ld-land" aria-hidden="true">
+        <div class="ld-sun"></div>
+        <svg class="ld-hills" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 70 C180 30 320 40 470 62 S760 92 900 60 1120 34 1200 52 V120 H0Z" fill="#2E3BA6" opacity=".55"/><path d="M0 92 C220 66 400 70 600 86 S980 104 1200 80 V120 H0Z" fill="#E9C9A4"/></svg>
+      </div>
+    </header>
+    <section class="ld-road-sec" id="chemin" aria-labelledby="ld-road-t">
+      <div class="ld-wrap">
+        <h2 class="ld-h2" id="ld-road-t">Chaque classe est une étape. Choisissez celle de votre enfant.</h2>
+        <p class="ld-sub">Toutes les matières suivent les programmes du Burkina Faso et les fiches officielles. Une classe se débloque avec son propre code.</p>
+        <div class="ld-road">
+          ${LD_CYCLES.map(([t, s, lvs]) => `<div class="ld-cycle">${t}<small>${s}</small></div><div class="ld-row">${lvs.filter((lv) => levels.includes(lv)).map(stop).join("")}</div>`).join("")}
+          <div class="ld-finish" data-reveal><b>Arrivée : le CEP</b><span>Au bout du chemin, l'examen de fin de primaire, préparé matière par matière.</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="ld-what" aria-labelledby="ld-what-t">
+      <div class="ld-wrap">
+        <h2 class="ld-h2" id="ld-what-t">Ce que votre enfant trouve dans chaque classe</h2>
+        <p class="ld-sub">Pensé pour un téléphone, même pour un enfant qui ne lit pas encore.</p>
+        <ul class="ld-feats">
+          <li><i>${ICON.play}</i><div><b>Des leçons qui se lisent à voix haute</b><span>Madame Kaboré lit chaque leçon, et en maternelle et au CP, chaque question et ses réponses.</span></div></li>
+          <li><i>${ICON.puzzle}</i><div><b>Des exercices corrigés tout de suite</b><span>Relier, classer, remettre dans l'ordre, écouter et écrire : l'explication arrive après chaque réponse.</span></div></li>
+          <li><i>${ICON.cards}</i><div><b>Des cartes mémoire qui reviennent au bon moment</b><span>Les notions oubliées reviennent jusqu'à ce qu'elles soient sues.</span></div></li>
+          <li><i>${ICON.exam}</i><div><b>Des examens blancs</b><span>Un sujet complet, noté sur 20, pour voir où en est l'enfant avant les compositions.</span></div></li>
+        </ul>
+      </div>
+    </section>
+    <section class="ld-parents" aria-labelledby="ld-par-t">
+      <div class="ld-wrap">
+        <h2 class="ld-h2" id="ld-par-t">Pour commencer, trois étapes</h2>
+        <ol class="ld-steps">
+          <li><div><b>Choisissez la classe</b>Touchez « Entrer » sur l'étape de votre enfant.</div></li>
+          <li><div><b>Recevez le code</b>Envoyez le code du téléphone à Pro Campus par WhatsApp ; vous recevez le code d'activation de la classe.</div></li>
+          <li><div><b>Suivez ses progrès</b>Dans l'espace parents, protégé par votre mot de passe : temps passé, leçons sues, notes.</div></li>
+        </ol>
+      </div>
+    </section>
+    <footer class="ld-end">
+      <div class="ld-wrap">
+        <h2 class="ld-h2">Un pas de plus chaque jour.</h2>
+        <p>Dix minutes par jour suffisent pour avancer. Choisissez la classe et commencez aujourd'hui.</p>
+        <a class="ld-btn ld-btn-sun" href="#chemin" data-scroll>Choisir la classe</a>
+        <div class="ld-foot">Œil de Parent by ProCampus, Ouagadougou</div>
+      </div>
+    </footer>
+  </div>`;
+  $$("[data-scroll]").forEach((a) => a.onclick = (e) => { e.preventDefault(); $("#chemin").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
+  $$("[data-have]").forEach((b) => b.onclick = () => go(anyLicence() ? "#/matieres" : "#/activer"));
+  $$("[data-enter]").forEach((b) => b.onclick = () => enterLevel(b.dataset.enter));
+  $$("[data-jump]").forEach((b) => b.onclick = () => { const el = $("#etape-" + b.dataset.jump); el.classList.add("on"); el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" }); });
+  const items = $$("[data-reveal]");
+  if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    $(".ld-road").classList.add("ld-pre");
+    const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("on"); io.unobserve(en.target); } }), { threshold: .15 });
+    items.forEach((el) => io.observe(el));
+    cleanup = () => io.disconnect();
+  }
+}
+function enterLevel(lv) {
+  if (!hasLevelLicence(lv)) return go("#/activer/niveau-" + lv);
+  PREF_LEVEL = lv;
+  if (!S.parent) return go("#/matieres");
+  const k = S.kids.find((x) => kidLevel(x) === lv);
+  if (k) { S.active = k.id; CHOSEN = true; save(); return go("#/matieres"); }
+  document.body.classList.remove("landing-mode");
+  viewWelcome(!!S.kids.length, !S.kids.length);
+}
+
 function viewWelcome(adding = false, first = false) {
   document.body.classList.add("focus-mode");
   let color = KID_COLORS[S.kids.length % KID_COLORS.length];
-  let level = (NIVEAUX.find((n) => hasLevelLicence(n.id)) || NIVEAUX[0]).id;
+  let level = PREF_LEVEL && hasLevelLicence(PREF_LEVEL) ? PREF_LEVEL : (NIVEAUX.find((n) => hasLevelLicence(n.id)) || NIVEAUX[0]).id;
   app.innerHTML = `<div class="welcome view">
     ${first ? `<span class="step">Étape 2 sur 2</span>` : ""}
     <h1>${first ? "Ajoutez votre enfant" : "Ajouter un enfant"}</h1>
@@ -1499,7 +1756,7 @@ function viewHub() {
         <span class="cnt">${!c.ready ? "En préparation" : lic ? `${st.m} / ${c.count} leçons maîtrisées` : `${c.count} leçons`}</span>
         ${lic ? `<span class="meter"><span style="width:${(st.m / c.count) * 100}%"></span></span>` : ""}</button>`;
     }).join("")}</div></section>`).join("")}
-    <p class="tiny" style="margin-top:1.6rem;text-align:center">Œil de Parent by ProCampus</p>`, "subjects");
+    <p class="tiny" style="margin-top:1.6rem;text-align:center"><a href="#/bienvenue" style="color:var(--indigo);font-weight:600">Voir toutes les classes, de la petite section au CM2</a><br>Œil de Parent by ProCampus</p>`, "subjects");
   bindInstall(); bindGo();
   $$("[data-subj]").forEach((b) => b.onclick = () => {
     const c = CAT_BY_ID[b.dataset.subj];
@@ -2394,7 +2651,7 @@ function viewActivate(subjId, canBack = false) {
   const c = subjId && CAT_BY_ID[subjId] ? CAT_BY_ID[subjId] : null; const prefill = "";
   const lvName = lvWanted ? levelName(lvWanted) : null;
   gateShell(`
-    ${canBack ? `<button class="icon-btn" data-go="#/matieres" aria-label="Retour aux matières" style="margin-bottom:1.2rem">${ICON.back}</button>` : ""}
+    ${canBack ? `<button class="icon-btn" data-go="${anyLicence() ? "#/matieres" : "#/bienvenue"}" aria-label="${anyLicence() ? "Retour aux matières" : "Retour à l'accueil"}" style="margin-bottom:1.2rem">${ICON.back}</button>` : ""}
     <div class="eye-mark">${EYE}</div>
     <h1>${anyLicence() ? "Activer une classe" : "Bienvenue sur Œil de Parent by ProCampus"}</h1>
     <p>${anyLicence() ? `${lvName && !hasLevelLicence(lvWanted) ? `${cap(lvLe(lvWanted))} n'est pas encore activé${lvFull(lvWanted) ? "e" : ""} sur ce téléphone. ` : ""}Chaque classe a son code d'activation, qui ouvre toutes ses matières. Envoyez le code de ce téléphone à Pro Campus en précisant la classe.` : "Toutes les matières de la maternelle au CM2, et le suivi des parents. Chaque classe a son code d'activation, qui ouvre toutes ses matières, pour un téléphone : envoyez le code de ce téléphone à Pro Campus en précisant la classe."}</p>
