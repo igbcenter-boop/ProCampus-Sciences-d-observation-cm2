@@ -1,5 +1,5 @@
 /* Liste des matières d'Œil de Parent by ProCampus, par classe (préscolaire, CP, CE, CM) */
-window.APP_VERSION = "202612071148";
+window.APP_VERSION = "202612071154";
 window.NIVEAUX = [
  {
   "id": "ps",

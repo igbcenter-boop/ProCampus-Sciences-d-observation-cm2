@@ -1512,6 +1512,8 @@ function render() {
     return;
   }
   if (r === "bienvenue") return viewLanding();
+  /* À chaque ouverture de l'application, la page d'accueil s'affiche d'abord, pour tout le monde. */
+  if (FIRST_RENDER) { FIRST_RENDER = false; if (["", "accueil", "matieres"].includes(r)) return viewLanding(); }
   if (!anyLicence()) return r === "activer" ? viewActivate(a ? decodeURIComponent(a) : null, true) : viewLanding();
   if (r === "activer") return viewActivate(a ? decodeURIComponent(a) : null, true);
   if (!S.parent) return viewParentSetup();
@@ -1555,6 +1557,7 @@ function mount(html, tab) { document.body.classList.remove("focus-mode"); app.in
 /* ============ Premier lancement ============ */
 /* ===================== Page d'accueil : le chemin de l'école, de la petite section au CEP ===================== */
 let PREF_LEVEL = null;
+let FIRST_RENDER = true;
 const LD_INFO = {
   ps: ["3 ans", "Les couleurs, les formes, les premiers nombres, la propreté et les comptines."],
   ms: ["4 ans", "Parler et observer, compter jusqu'à cinq, tracer des ronds et des boucles."],
@@ -1603,7 +1606,7 @@ function viewLanding() {
         <div class="ld-hero-in"><div class="ld-hero-copy">
           <h1 class="ld-h1">Le chemin de l'école, de la petite section au CEP.</h1>
           <p class="ld-lead">Des cours lus à voix haute par Madame Kaboré, des exercices corrigés, des cartes mémoire et des examens blancs. Pour chaque classe, de 3 à 12 ans, avec le suivi des parents.</p>
-          <div class="ld-cta"><a class="ld-btn ld-btn-sun" href="#chemin" data-scroll>Choisir la classe de mon enfant</a>${anyLicence() ? "" : `<button class="ld-btn ld-btn-ghost" data-have>Activer avec un code</button>`}</div>
+          <div class="ld-cta">${anyLicence() && kid() ? `<button class="ld-btn ld-btn-sun" data-continue>Continuer avec ${esc(kid().name)} (${esc(levelName(kidLevel(kid())))})</button><a class="ld-btn ld-btn-ghost" href="#chemin" data-scroll>Voir toutes les classes</a>` : `<a class="ld-btn ld-btn-sun" href="#chemin" data-scroll>Choisir la classe de mon enfant</a>${anyLicence() ? "" : `<button class="ld-btn ld-btn-ghost" data-have>Activer avec un code</button>`}`}</div>
           <ul class="ld-facts"><li><b>9</b><span>classes, de PS à CM2</span></li><li><b>${total.toLocaleString("fr-FR")}</b><span>leçons lues à voix haute</span></li><li><b>3 à 12 ans</b><span>un chemin suivi pas à pas</span></li></ul>
         </div>
         <ul class="ld-stairs" aria-label="Les classes">${levels.map((lv, i) => `<li><button data-jump="${lv}" aria-label="${esc(lvFull(lv) || levelName(lv))}"><span class="cap">${esc(levelName(lv))}</span><span class="post" style="height:${12 + i * 12}px"></span></button><small>${LD_INFO[lv][0]}</small></li>`).join("")}</ul></div>
@@ -1656,6 +1659,7 @@ function viewLanding() {
   </div>`;
   $$("[data-scroll]").forEach((a) => a.onclick = (e) => { e.preventDefault(); $("#chemin").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
   $$("[data-have]").forEach((b) => b.onclick = () => go(anyLicence() ? "#/matieres" : "#/activer"));
+  $$("[data-continue]").forEach((b) => b.onclick = () => { if (location.hash === "#/matieres") render(); else go("#/matieres"); });
   $$("[data-enter]").forEach((b) => b.onclick = () => enterLevel(b.dataset.enter));
   $$("[data-jump]").forEach((b) => b.onclick = () => { const el = $("#etape-" + b.dataset.jump); el.classList.add("on"); el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" }); });
   const items = $$("[data-reveal]");
