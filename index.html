@@ -1432,7 +1432,7 @@ function viewWelcome(adding = false, first = false) {
     if (adding) { PARENT_OPEN = true; viewParents(); toast(k.name + " a été ajouté."); } else go("#/matieres");
   };
   if (adding) $("#cancel-add").onclick = () => { PARENT_OPEN = true; viewParents(); };
-  setTimeout(() => $("#kid-name").focus(), 50);
+  setTimeout(() => { const el = $("#kid-name"); if (el) el.focus(); }, 50);
 }
 
 
