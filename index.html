@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1C2675">
-<meta name="description" content="Œil de Parent by ProCampus : toutes les matières du CM2 pour préparer le CEP, avec cours, cartes, exercices interactifs, examens blancs et suivi des parents.">
+<meta name="description" content="Œil de Parent by ProCampus : toutes les matières du CE1 au CM2 (CEP), avec cours, cartes, exercices interactifs, examens blancs et suivi des parents.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Œil de Parent">
@@ -402,6 +402,7 @@ body.focus-mode .shell{padding-bottom:0}
 .settings-row:last-child{border-bottom:0}
 .seg{display:inline-flex;background:#EEF0F6;border-radius:12px;padding:3px}
 .seg button{border:0;background:none;border-radius:9px;min-width:44px;min-height:36px;font-weight:700}
+.lvl-seg{display:flex;margin-top:.4rem}.lvl-seg button{flex:1}
 .seg button[aria-pressed="true"]{background:var(--surface);box-shadow:0 1px 3px rgba(27,30,60,.15)}
 .switch{width:52px;height:30px;border-radius:99px;background:var(--line-2);border:0;position:relative;transition:background .2s;flex:none}
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
@@ -830,6 +831,14 @@ const ILLUS = {
 /* ============ Matières ============ */
 const CATALOGUE = window.CATALOGUE || [];
 const CAT_BY_ID = Object.fromEntries(CATALOGUE.map((c) => [c.id, c]));
+/* Classes (CE1, CE2, CM1, CM2) : chaque matière appartient à une classe ; chaque enfant est inscrit dans une classe. */
+const NIVEAUX = window.NIVEAUX || [{ id: "cm2", name: "CM2", product: "PCPACK", exam: "CEP" }];
+const NIV_BY_ID = Object.fromEntries(NIVEAUX.map((n) => [n.id, n]));
+const levelOf = (id) => (CAT_BY_ID[id] && CAT_BY_ID[id].level) || "cm2";
+const levelName = (lv) => (NIV_BY_ID[lv] || { name: String(lv || "").toUpperCase() }).name;
+const subjBase = (id) => (CAT_BY_ID[id] && CAT_BY_ID[id].base) || id;
+const kidLevel = (k) => (k && k.level) || "cm2";
+const examName = (lv) => lv === "cm2" ? "Examen blanc CEP" : "Examen blanc " + levelName(lv);
 let SUBJ = null; /* matière ouverte */
 let DOMAINS = {}, DOM_KEYS = [], LESSON_BY_ID = {};
 function setSubject(id) {
@@ -866,7 +875,7 @@ function wrapKid(raw) {
   });
 }
 const KID_COLORS = ["#2B3A9E", "#E2553D", "#0E9483", "#C9770F", "#C23C7A", "#2F8A41"];
-function newKid(name, color) { return wrapKid({ id: uid(), name, color, created: Date.now(), days: [], subj: {} }); }
+function newKid(name, color, level) { return wrapKid({ id: uid(), name, color, level: level || "cm2", created: Date.now(), days: [], subj: {} }); }
 function load() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
@@ -1144,7 +1153,7 @@ const MIC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 /* La voix est une aide : jamais pour la dictée, l'orthographe et la conjugaison, où l'on note l'écriture. */
 function voiceAllowed(q) {
   if (!SRec || S.settings.voice === false) return false;
-  const sid = SUBJ && SUBJ.id;
+  const sid = SUBJ && subjBase(SUBJ.id);
   if (q && q.say) return false;
   if (["orthographe", "conjugaison"].includes(sid)) return false;
   if (q && q.type === "write" && ["grammaire", "vocabulaire", "expression"].includes(sid)) return false;
@@ -1344,13 +1353,13 @@ function render() {
   const parts = (location.hash.replace(/^#\/?/, "") || "accueil").split("/");
   const [r, a, b] = parts;
   if (r !== "parents") PARENT_OPEN = false;
-  if (r === "activer" && a) {
+  if (r === "activer" && a && !a.startsWith("niveau-")) {
     const c = decodeURIComponent(a);
-    tryActivate(c).then((p) => { if (p) { toast("Toutes les matières sont activées"); go("#/matieres"); } else { toast("Ce code ne correspond pas à ce téléphone."); go("#/matieres"); } });
+    tryActivate(c).then((p) => { if (p) { toast(activatedMsg(p)); go("#/matieres"); } else { toast("Ce code ne correspond pas à ce téléphone."); go("#/matieres"); } });
     return;
   }
   if (!anyLicence()) return viewActivate(null);
-  if (r === "activer") return viewActivate(null, true);
+  if (r === "activer") return viewActivate(a ? decodeURIComponent(a) : null, true);
   if (!S.parent) return viewParentSetup();
   if (!S.kids.length) return viewWelcome(false, true);
   if (S.kids.length > 1 && !CHOSEN && r !== "parents") return viewWho();
@@ -1362,10 +1371,11 @@ function render() {
     if (!hasLicence(a)) return viewActivate(a, true);
     return openSubject(a, () => go("#/accueil"));
   }
+  if (SUBJ && levelOf(SUBJ.id) !== kidLevel(kid()) && r !== "parents") { SUBJ = null; S.subject = null; save(); }
   if (!SUBJ || !hasLicence(SUBJ.id)) {
     const want = S.subject && CAT_BY_ID[S.subject] && CAT_BY_ID[S.subject].ready && hasLicence(S.subject) ? S.subject : null;
     if (want) return openSubject(want, render);
-    if (r === "parents") { const c = CATALOGUE.find((x) => x.ready && hasLicence(x.id)); if (c) return openSubject(c.id, render); }
+    if (r === "parents") { const lv = kidLevel(kid()); const c = CATALOGUE.find((x) => x.ready && hasLicence(x.id) && (x.level || "cm2") === lv) || CATALOGUE.find((x) => x.ready && hasLicence(x.id)); if (c) return openSubject(c.id, render); }
     return viewHub();
   }
   if (r === "lecons") viewLessons(a);
@@ -1380,7 +1390,7 @@ function render() {
 }
 function updateTopbar() {
   $("#brand-t").textContent = SUBJ ? SUBJ.name : "Œil de Parent";
-  $("#brand-sub").textContent = SUBJ ? "CM2 · Œil de Parent" : "by ProCampus";
+  $("#brand-sub").textContent = SUBJ ? levelName(levelOf(SUBJ.id)) + " · Œil de Parent" : (kid() ? levelName(kidLevel(kid())) + " · by ProCampus" : "by ProCampus");
   const k = kid();
   const av = $("#kid-btn");
   av.innerHTML = `<span class="avatar sm" style="background:${k.color}">${esc(k.name.trim()[0].toUpperCase())}</span><span class="kc-name">${esc(k.name)}</span>${S.kids.length > 1 ? ICON.down.replace("<svg", '<svg width="16" height="16"') : ""}`;
@@ -1392,21 +1402,24 @@ function mount(html, tab) { document.body.classList.remove("focus-mode"); app.in
 function viewWelcome(adding = false, first = false) {
   document.body.classList.add("focus-mode");
   let color = KID_COLORS[S.kids.length % KID_COLORS.length];
+  let level = (NIVEAUX.find((n) => hasLevelLicence(n.id)) || NIVEAUX[0]).id;
   app.innerHTML = `<div class="welcome view">
     ${first ? `<span class="step">Étape 2 sur 2</span>` : ""}
     <h1>${first ? "Ajoutez votre enfant" : "Ajouter un enfant"}</h1>
     <p>${first ? "Il pourra réviser toutes les matières activées sur ce téléphone. Vous pourrez ajouter ses frères et sœurs plus tard dans l'espace parents." : "Chaque enfant a son propre suivi."}</p>
     <form id="kid-form">
       <label class="field"><span>Prénom de l'enfant</span><input id="kid-name" maxlength="24" autocomplete="off" required placeholder="Ex. : Awa"></label>
+      <div class="field"><span>Sa classe</span><div class="seg lvl-seg" role="group" aria-label="Classe de l'enfant">${NIVEAUX.map((n) => `<button type="button" aria-pressed="${n.id === level}" data-lvl="${n.id}">${n.name}</button>`).join("")}</div></div>
       <div class="colors" role="group" aria-label="Couleur du profil">${KID_COLORS.map((c) => `<button type="button" style="background:${c}" aria-label="Couleur" aria-pressed="${c === color}" data-c="${c}"></button>`).join("")}</div>
       <button class="btn btn-primary btn-block" style="margin-top:1.8rem">Commencer</button>
       ${adding ? `<button type="button" class="btn btn-ghost btn-block" id="cancel-add" style="margin-top:.6rem">Annuler</button>` : ""}
     </form></div>`;
+  $$("[data-lvl]").forEach((b) => b.onclick = () => { level = b.dataset.lvl; $$("[data-lvl]").forEach((x) => x.setAttribute("aria-pressed", x === b)); });
   $$(".colors button").forEach((b) => b.onclick = () => { color = b.dataset.c; $$(".colors button").forEach((x) => x.setAttribute("aria-pressed", x === b)); });
   $("#kid-form").onsubmit = (e) => {
     e.preventDefault();
     const name = $("#kid-name").value.trim(); if (!name) return;
-    const k = newKid(name, color);
+    const k = newKid(name, color, level);
     if (S.pendingScores && !S.kids.length) { const sc = subjData(k, "sciences").scores; Object.entries(S.pendingScores).forEach(([lid, v]) => { if (typeof v === "number") sc[lid] = { best: v, last: v, attempts: 1, wrong: [] }; }); delete S.pendingScores; }
     S.kids.push(k); S.active = k.id; save();
     if (adding) { PARENT_OPEN = true; viewParents(); toast(k.name + " a été ajouté."); } else go("#/matieres");
@@ -1455,9 +1468,11 @@ const EYE = I('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circ
 function viewHub() {
   const k = kid(); updateTopbar();
   const h = new Date().getHours(); const hello = h < 12 ? "Bonjour" : h < 18 ? "Bon après-midi" : "Bonsoir";
-  const groups = [...new Set(CATALOGUE.map((c) => c.group))];
-  mount(`<section class="hello"><h1>${hello}, ${esc(k.name)}</h1><p class="muted">Choisis la matière que tu veux réviser.</p></section>${installCard()}
-    ${groups.map((g) => `<section class="subj-group"><h2>${esc(g)}</h2><div class="subjects">${CATALOGUE.filter((c) => c.group === g).map((c) => {
+  const lv = kidLevel(k); const CL = CATALOGUE.filter((c) => (c.level || "cm2") === lv);
+  const groups = [...new Set(CL.map((c) => c.group))];
+  mount(`<section class="hello"><h1>${hello}, ${esc(k.name)}</h1><p class="muted">${levelName(lv)} · Choisis la matière que tu veux réviser.</p></section>${installCard()}
+    ${!CL.length ? `<p class="muted" style="margin-top:1.2rem">Les matières du ${levelName(lv)} arrivent bientôt.</p>` : !hasLevelLicence(lv) ? `<div class="advice" style="margin-top:1rem">${ICON.lock}<p>Le ${levelName(lv)} n'est pas encore activé sur ce téléphone. <button class="link-btn" data-go="#/activer/niveau-${lv}">Activer le ${levelName(lv)}</button></p></div>` : ""}
+    ${groups.map((g) => `<section class="subj-group"><h2>${esc(g)}</h2><div class="subjects">${CL.filter((c) => c.group === g).map((c) => {
       const lic = c.ready && hasLicence(c.id); const st = subjStats(k, c.id);
       const tag = !c.ready ? `<span class="tag">Bientôt</span>` : !lic ? `<span class="tag lock">À activer</span>` : "";
       return `<button class="subject-tile ${c.ready ? "" : "soon"}" style="--c:${c.color};--soft:${c.soft}" data-subj="${c.id}">${tag}<span class="dom-ico">${I(c.icon)}</span><b>${esc(c.name)}</b>
@@ -1465,7 +1480,7 @@ function viewHub() {
         ${lic ? `<span class="meter"><span style="width:${(st.m / c.count) * 100}%"></span></span>` : ""}</button>`;
     }).join("")}</div></section>`).join("")}
     <p class="tiny" style="margin-top:1.6rem;text-align:center">Œil de Parent by ProCampus</p>`, "subjects");
-  bindInstall();
+  bindInstall(); bindGo();
   $$("[data-subj]").forEach((b) => b.onclick = () => {
     const c = CAT_BY_ID[b.dataset.subj];
     if (!c.ready) return toast(c.name + " arrive bientôt.");
@@ -1488,7 +1503,7 @@ function viewHome() {
   mount(`
     <section class="hello">
       <h1>${hello}, ${esc(k.name)}</h1>
-      <p class="muted">${m === 0 ? "Ton pagne t'attend : chaque leçon réussie le tisse." : m === LESSONS.length ? "Ton pagne est complet. Tu es prêt pour le CEP !" : "Continue à tisser ton pagne, bande après bande."}</p>
+      <p class="muted">${m === 0 ? "Ton pagne t'attend : chaque leçon réussie le tisse." : m === LESSONS.length ? (levelOf(SUBJ.id) === "cm2" ? "Ton pagne est complet. Tu es prêt pour le CEP !" : "Ton pagne est complet. Bravo, tu maîtrises ton programme !") : "Continue à tisser ton pagne, bande après bande."}</p>
     </section>
     <section class="hero" aria-label="Ma progression">
       <div class="row">
@@ -2132,7 +2147,7 @@ function finishRun() {
 function viewExam() {
   const k = kid();
   const best = k.exams.length ? Math.max(...k.exams.map((e) => e.note)) : null;
-  mount(`<h1 style="margin-top:.4rem">Examen blanc CEP</h1><p class="muted" style="margin-top:.2rem">${esc(SUBJ.name)}</p>
+  mount(`<h1 style="margin-top:.4rem">${examName(levelOf(SUBJ.id))}</h1><p class="muted" style="margin-top:.2rem">${esc(SUBJ.name)}</p>
     <div class="exam-hero">
       <h2>Prêt pour l'épreuve ?</h2>
       <ul><li>Partie I : des questions de cours où tu rédiges ta réponse, comme en classe.</li><li>Partie II : des exercices et des problèmes tirés des ${LESSONS.length} leçons.</li><li>25 minutes, comme une vraie épreuve ; correction complète et note sur 20 à la fin.</li></ul>
@@ -2174,10 +2189,10 @@ function viewParents() {
           <span role="cell"><b>${s.m}</b>/${LESSONS.length}</span><span role="cell">${s.avg === null ? "—" : s.avg + " %"}</span><span role="cell">${fmtMin(s.mins)}</span>
           <span role="cell" class="${s.last && (Date.now() - s.last) > 3 * 86400000 ? "late" : ""}">${s.last ? fmtDate(s.last) : "Jamais"}</span></button>`; }).join("")}
       </div><p class="tiny" style="margin-top:.5rem">Touchez un enfant pour voir son bilan détaillé ci-dessous.</p></section>` : ""}
-    <section class="section"><h2 style="margin-bottom:.7rem">Toutes les matières</h2>
+    <section class="section"><h2 style="margin-bottom:.7rem">Toutes les matières du ${levelName(kidLevel(k))}</h2>
       <div class="kids-table" role="table" aria-label="Bilan par matière">
         <div class="kt-row kt-head" role="row"><span role="columnheader">Matière</span><span role="columnheader">Maîtrisées</span><span role="columnheader">Moyenne</span><span role="columnheader">Temps</span><span role="columnheader">Examen</span></div>
-        ${CATALOGUE.filter((c) => c.ready && hasLicence(c.id)).map((c) => { const s = subjStats(k, c.id); return `<button class="kt-row ${c.id === SUBJ.id ? "on" : ""}" role="row" data-psubj="${c.id}" aria-label="Voir le bilan en ${esc(c.name)}">
+        ${CATALOGUE.filter((c) => c.ready && hasLicence(c.id) && (c.level || "cm2") === kidLevel(k)).map((c) => { const s = subjStats(k, c.id); return `<button class="kt-row ${c.id === SUBJ.id ? "on" : ""}" role="row" data-psubj="${c.id}" aria-label="Voir le bilan en ${esc(c.name)}">
           <span role="cell" class="kt-name"><span class="dom-ico" style="width:26px;height:26px;border-radius:8px;background:${c.soft};color:${c.color}">${I(c.icon)}</span>${esc(c.name)}</span>
           <span role="cell"><b>${s.m}</b>/${c.count}</span><span role="cell">${s.avg === null ? "—" : s.avg + " %"}</span><span role="cell">${fmtMin(s.mins)}</span><span role="cell">${s.exam === null ? "—" : s.exam + "/20"}</span></button>`; }).join("")}
       </div><p class="tiny" style="margin-top:.5rem">Touchez une matière pour voir le bilan détaillé ci-dessous.</p></section>
@@ -2210,14 +2225,17 @@ function viewParents() {
       <div class="settings-row"><span>Répondre avec la voix<span class="tiny" style="display:block">${SRec ? "Bouton micro sur les questions (internet nécessaire). Jamais pour la dictée, l'orthographe et la conjugaison." : "Ce navigateur ne permet pas la voix."}</span></span><button class="switch" role="switch" aria-checked="${S.settings.voice !== false && !!SRec}" id="sw-voice" aria-label="Répondre avec la voix" ${SRec ? "" : "disabled"}></button></div>
       <div class="settings-row"><span>Vibrations</span><button class="switch" role="switch" aria-checked="${S.settings.haptics !== false}" id="sw-hap" aria-label="Vibrations"></button></div>
       <div class="settings-row"><span>Animations</span><button class="switch" role="switch" aria-checked="${S.settings.motion}" id="sw-motion" aria-label="Animations"></button></div>
+      <div class="settings-row"><span>Classe de ${esc(k.name)}</span><span class="seg" role="group" aria-label="Classe">${NIVEAUX.map((n) => `<button aria-pressed="${kidLevel(k) === n.id}" data-setlvl="${n.id}">${n.name}</button>`).join("")}</span></div>
       <div class="settings-row"><span>Profil de ${esc(k.name)}</span><span style="display:flex;gap:.4rem"><button class="btn btn-ghost btn-sm" id="rename">Renommer</button><button class="btn btn-ghost btn-sm" id="del" style="color:var(--ko)">Supprimer</button></span></div>
       <div class="settings-row"><span>Compte parent<span class="tiny" style="display:block">${esc(S.parent.login)}</span></span><span style="display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end"><button class="btn btn-ghost btn-sm" id="chg-pw">Mot de passe</button><button class="btn btn-ghost btn-sm" id="chg-secret">Code secret</button></span></div>
       <div class="settings-row"><span>Code de ce téléphone</span><b style="font-size:.88rem">${esc(S.device)}</b></div>
-      <div class="settings-row"><span>Abonnement<span class="tiny" style="display:block">${anyLicence() ? "Toutes les matières sont activées" : "Non activé"}</span></span>${anyLicence() ? "" : `<button class="btn btn-soft btn-sm" data-go="#/activer">Activer</button>`}</div>
+      <div class="settings-row"><span>Abonnement<span class="tiny" style="display:block">${NIVEAUX.filter((n) => hasLevelLicence(n.id)).map((n) => n.name).join(", ") || "Non"} activé</span></span><button class="btn btn-soft btn-sm" data-go="#/activer">Activer une classe</button></div>
       <div class="settings-row"><span>Installer sur le téléphone</span><button class="btn btn-soft btn-sm" id="install">${ICON.download.replace("<svg", '<svg width="16" height="16"')} Installer</button></div>
     </section>`, "parents");
   bindGo();
-  $$("[data-kid]").forEach((b) => b.onclick = () => { S.active = b.dataset.kid; save(); updateTopbar(); viewParents(); });
+  const reopen = () => { const lv = kidLevel(kid()); if (SUBJ && levelOf(SUBJ.id) === lv) return viewParents(); const c = CATALOGUE.find((x) => x.ready && hasLicence(x.id) && (x.level || "cm2") === lv); if (!c) return viewParents(); openSubject(c.id, () => { PARENT_OPEN = true; updateTopbar(); viewParents(); }); };
+  $$("[data-kid]").forEach((b) => b.onclick = () => { S.active = b.dataset.kid; save(); updateTopbar(); reopen(); });
+  $$("[data-setlvl]").forEach((b) => b.onclick = () => { if (kidLevel(k) === b.dataset.setlvl) return; if (!confirm(`Inscrire ${k.name} en ${levelName(b.dataset.setlvl)} ? Son suivi des autres classes est conservé.`)) return; k.level = b.dataset.setlvl; save(); updateTopbar(); reopen(); toast(k.name + " est maintenant en " + levelName(k.level) + "."); });
   $$("[data-psubj]").forEach((b) => b.onclick = () => { const id = b.dataset.psubj; if (id === SUBJ.id) return; openSubject(id, () => { PARENT_OPEN = true; updateTopbar(); viewParents(); }); });
   $("#add-kid").onclick = () => viewWelcome(true);
   $$("[data-scale]").forEach((b) => b.onclick = () => { S.settings.scale = +b.dataset.scale; applySettings(); save(); viewParents(); });
@@ -2288,8 +2306,13 @@ const PACK = "PCPACK";
 const LIC = {}; /* produit -> code vérifié */
 const prodName = (p) => p === PACK ? "Le pack complet" : (CATALOGUE.find((c) => c.product === p) || { name: "La matière" }).name;
 const anyLicence = () => Object.keys(LIC).length > 0;
-const hasLicence = (id) => anyLicence(); /* un seul code d'activation ouvre toutes les matières (y compris les anciens codes Sciences) */
-const allProducts = () => [PACK, ...CATALOGUE.map((c) => c.product)];
+/* Un code par classe. CM2 : PCPACK et tous les anciens codes CM2 (Sciences, par matière) ouvrent tout le CM2.
+   CE1, CE2, CM1 : le code de la classe (PCCE1, PCCE2, PCCM1) ouvre toutes les matières de cette classe. */
+const levelOfProduct = (p) => { const n = NIVEAUX.find((x) => x.product === p); if (n) return n.id; const c = CATALOGUE.find((x) => x.product === p); return c ? (c.level || "cm2") : "cm2"; };
+const hasLevelLicence = (lv) => Object.keys(LIC).some((p) => levelOfProduct(p) === lv);
+const hasLicence = (id) => hasLevelLicence(levelOf(id));
+const allProducts = () => [...new Set([PACK, ...NIVEAUX.map((n) => n.product), ...CATALOGUE.map((c) => c.product)])];
+const activatedMsg = (p) => "Toutes les matières du " + levelName(levelOfProduct(p)) + " sont activées";
 async function tryActivate(code) {
   for (const p of allProducts()) if (await verifyLicence(S.device, code, p)) { S.licences[p] = code; LIC[p] = true; save(); return p; }
   return null;
@@ -2337,13 +2360,15 @@ function formError(msg) { const e = $("#form-err"); e.textContent = msg; e.hidde
 
 /* --- Activation --- */
 function viewActivate(subjId, canBack = false) {
-  const c = subjId ? CAT_BY_ID[subjId] : null; const prefill = "";
+  const lvWanted = subjId && subjId.startsWith("niveau-") ? subjId.slice(7) : subjId && CAT_BY_ID[subjId] ? levelOf(subjId) : (kid() && anyLicence() ? kidLevel(kid()) : null);
+  const c = subjId && CAT_BY_ID[subjId] ? CAT_BY_ID[subjId] : null; const prefill = "";
+  const lvName = lvWanted ? levelName(lvWanted) : null;
   gateShell(`
     ${canBack ? `<button class="icon-btn" data-go="#/matieres" aria-label="Retour aux matières" style="margin-bottom:1.2rem">${ICON.back}</button>` : ""}
     <div class="eye-mark">${EYE}</div>
-    <h1>${c ? "Activer Œil de Parent" : "Bienvenue sur Œil de Parent by ProCampus"}</h1>
-    <p>${c ? `L'application n'est pas encore activée sur ce téléphone. Envoyez le code de ce téléphone à Pro Campus : un seul code d'activation ouvre toutes les matières.` : "Toutes les matières du CM2 pour préparer le CEP, et le suivi des parents. Un seul code d'activation ouvre toutes les matières, pour un téléphone : envoyez le code de ce téléphone à Pro Campus pour le recevoir."}</p>
-    ${c ? "" : installCard()}
+    <h1>${anyLicence() ? "Activer une classe" : "Bienvenue sur Œil de Parent by ProCampus"}</h1>
+    <p>${anyLicence() ? `${lvName && !hasLevelLicence(lvWanted) ? `Le ${lvName} n'est pas encore activé sur ce téléphone. ` : ""}Chaque classe a son code d'activation, qui ouvre toutes ses matières. Envoyez le code de ce téléphone à Pro Campus en précisant la classe.` : "Toutes les matières du CE1 au CM2, et le suivi des parents. Chaque classe a son code d'activation, qui ouvre toutes ses matières, pour un téléphone : envoyez le code de ce téléphone à Pro Campus en précisant la classe."}</p>
+    ${anyLicence() ? "" : installCard()}
     <div class="device-box"><span class="tiny">Code de ce téléphone</span><b id="dev">${esc(S.device)}</b>
       <div class="two" style="margin-top:.7rem"><button class="btn btn-soft btn-sm" id="copy-dev">Copier</button><a class="btn btn-ok btn-sm" id="wa" target="_blank" rel="noopener">WhatsApp</a></div></div>
     <form id="act-form" novalidate>
@@ -2353,7 +2378,7 @@ function viewActivate(subjId, canBack = false) {
     </form>
     <p class="tiny" style="margin-top:1.2rem">Une copie de l'application ne fonctionne pas sur un autre téléphone : chaque téléphone a son propre code.</p>`);
   bindGo(); bindInstall();
-  const msg = `Bonjour Pro Campus, je souhaite activer Œil de Parent (toutes les matières du CM2). Code de mon téléphone : ${S.device}`;
+  const msg = `Bonjour Pro Campus, je souhaite activer Œil de Parent (toutes les matières du ${lvName || "…"}). Code de mon téléphone : ${S.device}`;
   $("#wa").href = "https://wa.me/?text=" + encodeURIComponent(msg);
   $("#copy-dev").onclick = async () => { try { await navigator.clipboard.writeText(S.device); toast("Code copié"); } catch (e) { toast("Recopiez le code à la main : " + S.device); } };
   $("#act-form").onsubmit = async (e) => {
@@ -2362,7 +2387,7 @@ function viewActivate(subjId, canBack = false) {
     const code = $("#act-code").value.trim().replace(/^.*activer\//, "");
     if (!code) return formError("Collez le code d'activation reçu.");
     const p = await tryActivate(code);
-    if (p) { toast("Toutes les matières sont activées"); if (c && hasLicence(c.id)) { location.hash === "#/matiere/" + c.id ? render() : go("#/matiere/" + c.id); } else if (location.hash === "#/matieres") render(); else go("#/matieres"); }
+    if (p) { toast(activatedMsg(p)); if (c && hasLicence(c.id)) { location.hash === "#/matiere/" + c.id ? render() : go("#/matiere/" + c.id); } else if (location.hash === "#/matieres") render(); else go("#/matieres"); }
     else formError("Ce code ne correspond pas à ce téléphone. Vérifiez qu'il a été créé pour le code " + S.device + ".");
   };
 }
@@ -2484,7 +2509,7 @@ applySettings();
   if (!S.device) { S.device = makeDeviceCode(); save(); }
   await checkLicences();
   const m = location.hash.match(/^#\/activer\/(.+)$/);
-  if (m) { const p = await tryActivate(decodeURIComponent(m[1])); history.replaceState(null, "", "#/matieres"); if (p) toast("Toutes les matières sont activées"); }
+  if (m) { const p = await tryActivate(decodeURIComponent(m[1])); history.replaceState(null, "", "#/matieres"); if (p) toast(activatedMsg(p)); }
   if (S.subject && CAT_BY_ID[S.subject] && CAT_BY_ID[S.subject].ready && hasLicence(S.subject)) { try { await loadSubject(S.subject); setSubject(S.subject); } catch (e) {} }
   if (!location.hash || location.hash === "#/") history.replaceState(null, "", SUBJ ? "#/accueil" : "#/matieres");
   render();

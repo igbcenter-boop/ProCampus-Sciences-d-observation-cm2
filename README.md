@@ -1,10 +1,14 @@
 # Œil de Parent by ProCampus
 
-Plateforme de révision du CM2 pour préparer le CEP au Burkina Faso, avec le suivi des parents. Un produit Pro Campus.
+Plateforme de révision du primaire au Burkina Faso (CE1, CE2, CM1 et CM2, jusqu'au CEP), avec le suivi des parents. Un produit Pro Campus.
 
 **Adresse de l'application :** https://igbcenter-boop.github.io/oeil-de-parent/
 
-## Les matières
+## Les classes
+
+Chaque enfant est inscrit dans une classe (CE1, CE2, CM1 ou CM2), choisie à sa création et modifiable dans l'espace parents. Il ne voit que les matières de sa classe. Les fichiers d'une classe autre que le CM2 s'appellent `matieres/<classe>-<matière>.js` (par exemple `matieres/cm1-sciences.js`).
+
+## Les matières du CM2
 
 | Groupe | Matières |
 |---|---|
@@ -39,9 +43,16 @@ Une matière n'apparaît comme disponible que lorsque son fichier existe dans `m
 
 ## Codes d'activation
 
-Un code d'activation est la signature, par la clé privée de Pro Campus, du texte `PCPACK|code du téléphone`, par exemple `PCPACK|PC-ABCDE-FGHJK`. Ce code ouvre toutes les matières.
+Un code par classe : il ouvre toutes les matières de cette classe, sur un seul téléphone. Le code est la signature, par la clé privée de Pro Campus, du texte `PRODUIT|code du téléphone` :
 
-Tout code signé valide reste accepté et ouvre lui aussi toutes les matières : les codes Sciences déjà vendus (`PCCM2|…`) et les éventuels codes par matière (`PCHIST|…`, etc.).
+| Classe | Produit à signer | Exemple |
+|---|---|---|
+| CM2 | `PCPACK` | `PCPACK|PC-ABCDE-FGHJK` |
+| CM1 | `PCCM1` | `PCCM1|PC-ABCDE-FGHJK` |
+| CE2 | `PCCE2` | `PCCE2|PC-ABCDE-FGHJK` |
+| CE1 | `PCCE1` | `PCCE1|PC-ABCDE-FGHJK` |
+
+Pour le CM2, les codes déjà vendus restent valables (`PCCM2|…` pour les Sciences, et les éventuels codes par matière `PCHIST|…`, etc.) : ils ouvrent tout le CM2, mais pas les autres classes.
 
 Le générateur de codes d'activation est un outil privé de Pro Campus : il ne doit jamais être déposé dans ce dépôt.
 
