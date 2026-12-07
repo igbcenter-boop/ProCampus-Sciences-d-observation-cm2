@@ -756,6 +756,19 @@ const ICON_192 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADd
 let LESSONS = []; /* remplies par le fichier de la matière (matieres/<id>.js) */
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").then((reg) => { try { reg.update(); } catch (e) {} }).catch(() => {}));
+  /* Filet de sécurité : si le téléphone garde une ancienne version, on vide les copies et on recharge une seule fois. */
+  window.addEventListener("load", async () => {
+    try {
+      const t = await (await fetch("sw.js?v=" + Date.now(), { cache: "no-store" })).text();
+      const m = t.match(/oeil-parent-(\d+)/);
+      if (!m || !window.APP_VERSION || m[1] === String(window.APP_VERSION)) return;
+      if (sessionStorage.getItem("maj-" + m[1])) return;
+      sessionStorage.setItem("maj-" + m[1], "1");
+      if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map((k) => caches.delete(k))); }
+      const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map((r) => r.update().catch(() => {})));
+      if (!RUN) location.reload();
+    } catch (e) {}
+  });
   if (navigator.serviceWorker.controller) { let reloaded = false; navigator.serviceWorker.addEventListener("controllerchange", () => { if (reloaded || RUN) return; reloaded = true; location.reload(); }); }
 }
 document.getElementById("app-icon").src = ICON_192;

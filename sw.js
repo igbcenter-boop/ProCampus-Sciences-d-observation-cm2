@@ -1,5 +1,5 @@
 // Service hors connexion d'Œil de Parent by ProCampus
-const CACHE = "oeil-parent-202612071117";
+const CACHE = "oeil-parent-202612071140";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./favicon-48.png", "./matieres/catalogue.js", "./matieres/sciences.js", "./matieres/histoire.js", "./matieres/geographie.js", "./matieres/ecm.js", "./matieres/tic.js", "./matieres/grammaire.js", "./matieres/conjugaison.js", "./matieres/orthographe.js", "./matieres/vocabulaire.js", "./matieres/expression.js", "./matieres/arithmetique.js", "./matieres/geometrie.js", "./matieres/metrique.js"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: "reload" }))))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
@@ -13,9 +13,17 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(fetch(e.request).then((r) => { const c = r.clone(); caches.open(CACHE).then((x) => x.put("./index.html", c)); return r; }).catch(() => caches.match("./index.html")));
     return;
   }
-  // Fichiers et polices : copie gardée d'abord
-  e.respondWith(caches.match(e.request, { ignoreSearch: url.pathname.includes("/matieres/") }).then((hit) => hit || fetch(e.request).then((r) => {
-    if (r.ok && (url.origin === location.origin || url.hostname.includes("fonts.g"))) { const c = r.clone(); caches.open(CACHE).then((x) => x.put(e.request, c)); }
+  // Fichiers de l'application : réseau d'abord (toujours la dernière version), sinon la copie gardée (hors connexion)
+  if (url.origin === location.origin) {
+    e.respondWith(fetch(e.request, { cache: "no-cache" }).then((r) => {
+      if (r.ok) { const c = r.clone(); caches.open(CACHE).then((x) => x.put(e.request, c)); }
+      return r;
+    }).catch(() => caches.match(e.request, { ignoreSearch: url.pathname.includes("/matieres/") })));
+    return;
+  }
+  // Polices : copie gardée d'abord
+  e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request).then((r) => {
+    if (r.ok && url.hostname.includes("fonts.g")) { const c = r.clone(); caches.open(CACHE).then((x) => x.put(e.request, c)); }
     return r;
   })));
 });
