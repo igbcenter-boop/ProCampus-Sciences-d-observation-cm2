@@ -1,5 +1,5 @@
 /* Liste des matières d'Œil de Parent by ProCampus, par classe (CE1, CE2, CM1, CM2) */
-window.APP_VERSION = "202612070620";
+window.APP_VERSION = "202612070626";
 window.NIVEAUX = [
  {
   "id": "ce1",
@@ -344,8 +344,8 @@ window.CATALOGUE = [
   "soft": "#FCEFD9",
   "icon": "<path d=\"M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z\"/><path d=\"M6 4a2 2 0 0 0-2 2v2h2M9.5 9h6M9.5 13h6\"/>",
   "product": "PCCE2",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 11,
   "level": "ce2",
   "base": "histoire"
  },
@@ -370,8 +370,8 @@ window.CATALOGUE = [
   "soft": "#E8EBFA",
   "icon": "<path d=\"M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z\"/><path d=\"M9 12l2 2 4-4\"/>",
   "product": "PCCE2",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 20,
   "level": "ce2",
   "base": "ecm"
  },
@@ -409,8 +409,8 @@ window.CATALOGUE = [
   "soft": "#FDEBE7",
   "icon": "<path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"m13.5 6.5 4 4\"/>",
   "product": "PCCE2",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 20,
   "level": "ce2",
   "base": "orthographe"
  },
@@ -448,8 +448,8 @@ window.CATALOGUE = [
   "soft": "#FDEBE7",
   "icon": "<rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2\"/><path d=\"M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18h8\" stroke-width=\"2.2\"/>",
   "product": "PCCE2",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 13,
   "level": "ce2",
   "base": "arithmetique"
  },
@@ -461,8 +461,8 @@ window.CATALOGUE = [
   "soft": "#E5ECFD",
   "icon": "<rect x=\"3\" y=\"12\" width=\"8\" height=\"8\" rx=\"1\"/><circle cx=\"17\" cy=\"16\" r=\"4\"/><path d=\"M12 3l5 7H7z\"/>",
   "product": "PCCE2",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 16,
   "level": "ce2",
   "base": "geometrie"
  },
@@ -474,8 +474,8 @@ window.CATALOGUE = [
   "soft": "#FBEBD7",
   "icon": "<path d=\"M3 17 17 3l4 4L7 21z\"/><path d=\"M7 13l2 2M10 10l2 2M13 7l2 2\"/>",
   "product": "PCCE2",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 13,
   "level": "ce2",
   "base": "metrique"
  },
