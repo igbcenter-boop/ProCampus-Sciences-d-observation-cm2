@@ -1,5 +1,5 @@
 /* Liste des matières d'Œil de Parent by ProCampus, par classe (CE1, CE2, CM1, CM2) */
-window.APP_VERSION = "202612070043";
+window.APP_VERSION = "202612070620";
 window.NIVEAUX = [
  {
   "id": "ce1",
@@ -331,8 +331,8 @@ window.CATALOGUE = [
   "soft": "#DFF4F1",
   "icon": "<path d=\"M9 3h4l-1 7h-2z\"/><path d=\"M11 10v3\"/><path d=\"M6 21h12M8 21a7 7 0 0 1 9-9\"/>",
   "product": "PCCE2",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 32,
   "level": "ce2",
   "base": "sciences"
  },
@@ -357,8 +357,8 @@ window.CATALOGUE = [
   "soft": "#E3F2E5",
   "icon": "<path d=\"M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z\"/><path d=\"M9 4v14M15 6v14\"/>",
   "product": "PCCE2",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 21,
   "level": "ce2",
   "base": "geographie"
  },
@@ -383,8 +383,8 @@ window.CATALOGUE = [
   "soft": "#E8EBFA",
   "icon": "<path d=\"M4 7h16M4 12h11\"/><circle cx=\"18.5\" cy=\"12\" r=\"1.3\" fill=\"currentColor\"/><path d=\"M4 17h8\"/>",
   "product": "PCCE2",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 28,
   "level": "ce2",
   "base": "grammaire"
  },
@@ -396,8 +396,8 @@ window.CATALOGUE = [
   "soft": "#FAE5EF",
   "icon": "<path d=\"M4 6l4 12 4-12\"/><path d=\"M14 18V8a3 3 0 0 1 6 0\"/>",
   "product": "PCCE2",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 28,
   "level": "ce2",
   "base": "conjugaison"
  },
@@ -422,8 +422,8 @@ window.CATALOGUE = [
   "soft": "#F0E9FD",
   "icon": "<rect x=\"3\" y=\"5\" width=\"8\" height=\"6\" rx=\"1.5\"/><rect x=\"13\" y=\"5\" width=\"8\" height=\"6\" rx=\"1.5\"/><rect x=\"7\" y=\"13\" width=\"10\" height=\"6\" rx=\"1.5\"/>",
   "product": "PCCE2",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 16,
   "level": "ce2",
   "base": "vocabulaire"
  },
@@ -435,8 +435,8 @@ window.CATALOGUE = [
   "soft": "#DDF2F7",
   "icon": "<path d=\"M4 5h16v10H9l-5 4z\"/><path d=\"M8 9h8M8 12h5\"/>",
   "product": "PCCE2",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 21,
   "level": "ce2",
   "base": "expression"
  },
