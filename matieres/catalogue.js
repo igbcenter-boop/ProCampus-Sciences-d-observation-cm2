@@ -1,5 +1,5 @@
 /* Liste des matières d'Œil de Parent by ProCampus, par classe (CE1, CE2, CM1, CM2) */
-window.APP_VERSION = "202612070032";
+window.APP_VERSION = "202612070043";
 window.NIVEAUX = [
  {
   "id": "ce1",
@@ -292,8 +292,8 @@ window.CATALOGUE = [
   "soft": "#FDEBE7",
   "icon": "<rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2\"/><path d=\"M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18h8\" stroke-width=\"2.2\"/>",
   "product": "PCCM1",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 29,
   "level": "cm1",
   "base": "arithmetique"
  },
@@ -305,8 +305,8 @@ window.CATALOGUE = [
   "soft": "#E5ECFD",
   "icon": "<rect x=\"3\" y=\"12\" width=\"8\" height=\"8\" rx=\"1\"/><circle cx=\"17\" cy=\"16\" r=\"4\"/><path d=\"M12 3l5 7H7z\"/>",
   "product": "PCCM1",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 25,
   "level": "cm1",
   "base": "geometrie"
  },
@@ -318,8 +318,8 @@ window.CATALOGUE = [
   "soft": "#FBEBD7",
   "icon": "<path d=\"M3 17 17 3l4 4L7 21z\"/><path d=\"M7 13l2 2M10 10l2 2M13 7l2 2\"/>",
   "product": "PCCM1",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 22,
   "level": "cm1",
   "base": "metrique"
  },
