@@ -1,5 +1,5 @@
 /* Liste des matières d'Œil de Parent by ProCampus, par classe (CE1, CE2, CM1, CM2) */
-window.APP_VERSION = "202612070008";
+window.APP_VERSION = "202612070020";
 window.NIVEAUX = [
  {
   "id": "ce1",
@@ -201,8 +201,8 @@ window.CATALOGUE = [
   "soft": "#FCEFD9",
   "icon": "<path d=\"M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z\"/><path d=\"M6 4a2 2 0 0 0-2 2v2h2M9.5 9h6M9.5 13h6\"/>",
   "product": "PCCM1",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 11,
   "level": "cm1",
   "base": "histoire"
  },
@@ -214,8 +214,8 @@ window.CATALOGUE = [
   "soft": "#E3F2E5",
   "icon": "<path d=\"M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z\"/><path d=\"M9 4v14M15 6v14\"/>",
   "product": "PCCM1",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 15,
   "level": "cm1",
   "base": "geographie"
  },
@@ -227,8 +227,8 @@ window.CATALOGUE = [
   "soft": "#E8EBFA",
   "icon": "<path d=\"M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z\"/><path d=\"M9 12l2 2 4-4\"/>",
   "product": "PCCM1",
-  "ready": false,
-  "count": 0,
+  "ready": true,
+  "count": 32,
   "level": "cm1",
   "base": "ecm"
  },
