@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1E2A8A">
+<title>Administration · Œil de Parent by ProCampus</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--ink:#1B1E3C;--ink2:#4A5072;--ink3:#7A80A0;--bg:#F2F4FC;--surface:#fff;--line:#E3E6F3;--line2:#CDD3EA;
+  --indigo:#3443C9;--deep:#1E2A8A;--soft:#E9ECFF;--ok:#17875C;--okb:#E2F5EC;--ko:#C9402E;--kob:#FCE9E5;--mango:#F6B02C;--mangob:#FFF3D9;
+  --grad:linear-gradient(135deg,#4656E0 0%,#3443C9 45%,#1E2A8A 100%);--shadow:0 1px 2px rgba(27,30,60,.05),0 10px 26px -12px rgba(27,30,60,.18);--spring:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:radial-gradient(900px 520px at 110% -8%,#E3E7FF 0,transparent 62%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:1rem 1rem 6rem}
+header.top{display:flex;align-items:center;gap:.75rem;padding:.4rem 0 1rem}
+header.top img{width:44px;height:44px;border-radius:12px;box-shadow:0 6px 14px -6px rgba(30,42,138,.55)}
+header.top h1{font-size:1.2rem;margin:0;line-height:1.1}header.top small{color:var(--ink3);font-size:.8rem}
+header.top .sp{flex:1}
+.lockbtn{border:0;background:#fff;border-radius:12px;padding:.5rem .8rem;font-weight:700;box-shadow:var(--shadow);cursor:pointer}
+nav.tabs{display:flex;gap:.35rem;overflow-x:auto;padding:.3rem;background:rgba(255,255,255,.7);border-radius:16px;box-shadow:inset 0 1px 3px rgba(27,30,60,.08);margin-bottom:1rem;scrollbar-width:none}
+nav.tabs button{flex:none;border:0;background:transparent;padding:.6rem .95rem;border-radius:12px;font-weight:700;color:var(--ink2);cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{background:#fff;color:var(--deep);box-shadow:0 6px 14px -8px rgba(27,30,60,.4)}
+.card{background:var(--surface);border-radius:20px;padding:1.1rem 1.15rem;box-shadow:var(--shadow);margin-bottom:1rem}
+.card h2{font-size:1.08rem;margin:0 0 .7rem}
+.grid{display:grid;gap:1rem}@media(min-width:760px){.g2{grid-template-columns:1fr 1fr}.g4{grid-template-columns:repeat(4,1fr)}}
+.g4{grid-template-columns:repeat(2,1fr)}
+.kpi{background:var(--surface);border-radius:18px;padding:.9rem 1rem;box-shadow:var(--shadow)}
+.kpi small{color:var(--ink3);font-weight:600;font-size:.8rem}.kpi b{display:block;font-size:1.6rem;line-height:1.15;color:var(--deep)}
+.kpi.hl{background:var(--grad);color:#fff}.kpi.hl small{color:rgba(255,255,255,.8)}.kpi.hl b{color:#fff}
+label{display:block;font-weight:700;font-size:.9rem;margin:.75rem 0 .3rem}
+input,select,textarea{width:100%;border:2px solid var(--line);border-radius:12px;padding:.65rem .8rem;background:#fff}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--indigo);box-shadow:0 0 0 4px var(--soft)}
+textarea{min-height:90px;resize:vertical;word-break:break-word}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-top:.9rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:46px;padding:.55rem 1.1rem;border:0;border-radius:14px;font-weight:700;cursor:pointer;text-decoration:none;transition:transform .15s var(--spring)}
+.btn:active{transform:translateY(2px)}
+.p{background:var(--grad);color:#fff;box-shadow:0 4px 0 #18226F}.p:active{box-shadow:0 1px 0 #18226F}
+.g{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.o{background:linear-gradient(180deg,#22B57A,#17875C);color:#fff;box-shadow:0 4px 0 #0E5E3F}
+.r{background:#fff;color:var(--ko);border:2px solid #F3C9C1}
+.sm{min-height:36px;padding:.3rem .7rem;font-size:.85rem;border-radius:10px}
+.msg{border-radius:12px;padding:.65rem .85rem;margin-top:.8rem;font-weight:600;font-size:.92rem}
+.msg.err{background:var(--kob);color:var(--ko)}.msg.ok{background:var(--okb);color:var(--ok)}.msg.info{background:var(--mangob);color:#7A4A00}
+.result{background:var(--okb);border-radius:14px;padding:.85rem;margin-top:.9rem}
+.code{font-family:ui-monospace,Consolas,monospace;font-size:.85rem;word-break:break-all;background:#fff;border-radius:10px;padding:.55rem .7rem;border:1px dashed #9DD8BD}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;padding:.55rem .4rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink3);font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}
+.tw{overflow-x:auto}
+.pill{display:inline-block;padding:.1rem .55rem;border-radius:99px;font-size:.75rem;font-weight:700;background:var(--soft);color:var(--deep)}
+.pill.col{background:#F1EAFE;color:#5B21B6}
+.muted{color:var(--ink2)}.tiny{font-size:.8rem;color:var(--ink3)}
+.bars{display:grid;gap:.45rem}.bar{display:grid;grid-template-columns:110px 1fr 84px;gap:.6rem;align-items:center;font-size:.86rem}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--grad);min-width:4px;transition:width .6s ease}
+.bar span:last-child{text-align:right;font-weight:700}
+.links a{display:flex;align-items:center;justify-content:space-between;padding:.75rem .9rem;border-radius:14px;background:var(--bg);color:var(--ink);text-decoration:none;font-weight:700;margin-top:.5rem}
+.links a small{font-weight:500;color:var(--ink3)}
+/* écran verrouillé */
+.lock{max-width:440px;margin:8vh auto 0;padding:1rem}
+.lock .card{padding:1.5rem}
+.lock img{width:72px;height:72px;border-radius:18px;box-shadow:0 10px 22px -10px rgba(30,42,138,.6)}
+.lock h1{font-size:1.4rem;margin:.9rem 0 .3rem}
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1B1E3C;color:#fff;padding:.7rem 1rem;border-radius:14px;font-weight:600;box-shadow:0 16px 30px -12px rgba(0,0,0,.45);z-index:50;max-width:90vw;text-align:center}
+.step{display:flex;gap:.6rem;align-items:flex-start;margin-top:.6rem}.step b.n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--deep);display:grid;place-items:center;font-size:.8rem}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* =====================================================================
+   Espace d'administration d'Œil de Parent by ProCampus
+   - Aucune clé privée dans ce fichier : elle est importée une seule fois,
+     chiffrée avec le mot de passe administrateur (PBKDF2 + AES-GCM) et
+     gardée dans ce navigateur.
+   - Registre des ventes gardé dans ce navigateur (sauvegarde / restauration).
+   - Synchronisation en ligne (Supabase) : étape 2.
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const K_KEY = "odp_admin_key", K_DATA = "odp_admin_data", K_OLD = "pc_cm2_registre";
+const APPS = {
+  primaire: { name: "Œil de Parent", url: "https://igbcenter-boop.github.io/oeil-de-parent/", repo: "https://github.com/igbcenter-boop/oeil-de-parent" },
+  college: { name: "Œil de Parent Collège", url: "https://igbcenter-boop.github.io/oeil-de-parent-college/", repo: "https://github.com/igbcenter-boop/oeil-de-parent-college" },
+};
+const CLASSES = [
+  { id: "ps", name: "Petite section", app: "primaire", product: "PCPS" },
+  { id: "ms", name: "Moyenne section", app: "primaire", product: "PCMS" },
+  { id: "gs", name: "Grande section", app: "primaire", product: "PCGS" },
+  { id: "cp1", name: "CP1", app: "primaire", product: "PCCP1" },
+  { id: "cp2", name: "CP2", app: "primaire", product: "PCCP2" },
+  { id: "ce1", name: "CE1", app: "primaire", product: "PCCE1" },
+  { id: "ce2", name: "CE2", app: "primaire", product: "PCCE2" },
+  { id: "cm1", name: "CM1", app: "primaire", product: "PCCM1" },
+  { id: "cm2", name: "CM2 (CEP)", app: "primaire", product: "PCPACK" },
+  { id: "6e", name: "6e", app: "college", product: "PC6E" },
+  { id: "5e", name: "5e", app: "college", product: "PC5E" },
+  { id: "4e", name: "4e", app: "college", product: "PC4E" },
+  { id: "3e", name: "3e (BEPC)", app: "college", product: "PC3E" },
+];
+/* anciens codes encore valables (vérification) */
+const OLD_PRODUCTS = { PCCM2: "CM2 (ancien code Sciences)", PCHIST: "CM2", PCGEOG: "CM2", PCGRAM: "CM2", PCCONJ: "CM2", PCORTH: "CM2", PCVOCA: "CM2", PCEXPR: "CM2", PCGEOM: "CM2", PCMETR: "CM2", PCARIT: "CM2", PCECM: "CM2", PCTIC: "CM2" };
+const PAY = ["Orange Money", "Moov Money", "Telecel Money", "Espèces", "Virement", "Gratuit (offert)"];
+const clsById = (id) => CLASSES.find((c) => c.id === id) || CLASSES[8];
+let PRIV = null; /* clé privée déchiffrée (en mémoire seulement) */
+let DATA = load();
+function load() {
+  let d; try { d = JSON.parse(localStorage.getItem(K_DATA) || "null"); } catch (e) { d = null; }
+  d = d || { sales: [], prices: {}, settings: {}, templates: {} };
+  d.sales = d.sales || []; d.prices = d.prices || {}; d.settings = d.settings || {}; d.templates = d.templates || {};
+  return d;
+}
+function save() { try { localStorage.setItem(K_DATA, JSON.stringify(DATA)); } catch (e) { toast("Impossible d'enregistrer dans ce navigateur."); } }
+function toast(t) { const el = document.createElement("div"); el.className = "toast"; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2600); }
+const fmtF = (n) => (Math.round(n || 0)).toLocaleString("fr-FR").replace(/ | /g, " ") + " F";
+const fmtD = (t) => new Date(t).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" });
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+/* ---------- Cryptographie ---------- */
+const enc = new TextEncoder(), dec = new TextDecoder();
+const b64 = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8)));
+const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const b64u = (u8) => b64(u8).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64u = (s) => unb64(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4));
+async function pwKey(pw, salt) {
+  const base = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 250000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function sealKey(jwk, pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await pwKey(pw, salt), enc.encode(JSON.stringify(jwk)));
+  return { v: 1, kind: "odp-admin-key", salt: b64(salt), iv: b64(iv), ct: b64(ct), x: jwk.x, y: jwk.y, made: Date.now() };
+}
+async function openKey(box, pw) {
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(box.iv) }, await pwKey(pw, unb64(box.salt)), unb64(box.ct));
+  return JSON.parse(dec.decode(pt));
+}
+async function signCode(product, dev) {
+  const key = await crypto.subtle.importKey("jwk", { kty: "EC", crv: "P-256", x: PRIV.x, y: PRIV.y, d: PRIV.d }, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  return b64u(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, enc.encode(product + "|" + dev)));
+}
+async function verifyCode(product, dev, code) {
+  try {
+    const key = await crypto.subtle.importKey("jwk", { kty: "EC", crv: "P-256", x: PRIV.x, y: PRIV.y }, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+    return await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, unb64u(code.trim()), enc.encode(product + "|" + dev));
+  } catch (e) { return false; }
+}
+/* Retrouver la clé dans l'ancien fichier générateur */
+function extractJwk(text) {
+  const m = text.match(/PRIVKEY\s*=\s*(\{[^}]*\})/) || text.match(/(\{[^{}]*"d"\s*:\s*"[A-Za-z0-9_-]{30,}"[^{}]*\})/);
+  if (!m) return null;
+  try { const j = JSON.parse(m[1]); return j.d && j.x && j.y ? { kty: "EC", crv: "P-256", x: j.x, y: j.y, d: j.d } : null; } catch (e) { return null; }
+}
+const normDev = (s) => String(s || "").trim().toUpperCase().replace(/\s+/g, "");
+const devOK = (d) => /^PC-[A-Z0-9]{5}-[A-Z0-9]{5}$/.test(d);
+const normTel = (s) => { let t = String(s || "").replace(/[^\d+]/g, ""); if (t.startsWith("+")) t = t.slice(1); if (t.startsWith("00")) t = t.slice(2); if (t.length === 8) t = "226" + t; return t; };
+
+/* =================== Écran verrouillé =================== */
+function lockScreen() {
+  const box = (() => { try { return JSON.parse(localStorage.getItem(K_KEY) || "null"); } catch (e) { return null; } })();
+  const app = $("#app");
+  if (!box) {
+    app.innerHTML = `<div class="lock"><div class="card"><img src="icon-192.png" alt="">
+      <h1>Administration Œil de Parent</h1>
+      <p class="muted">Première ouverture sur cet appareil. Donnez votre clé d'activation une seule fois : elle sera chiffrée avec votre mot de passe et gardée dans ce navigateur.</p>
+      <div class="step"><b class="n">1</b><div><b>Votre fichier générateur</b><div class="tiny">Generateur_codes_activation.html (ou le fichier de clé chiffrée exporté depuis un autre appareil)</div></div></div>
+      <input type="file" id="kf" accept=".html,.htm,.json,text/html,application/json" style="margin-top:.5rem">
+      <div class="step"><b class="n">2</b><div><b>Votre mot de passe administrateur</b><div class="tiny">8 caractères au moins. Sans lui, personne ne peut créer de codes. Ne l'oubliez pas.</div></div></div>
+      <label for="p1">Mot de passe</label><input type="password" id="p1" autocomplete="new-password">
+      <label for="p2">Confirmer le mot de passe</label><input type="password" id="p2" autocomplete="new-password">
+      <div class="row"><button class="btn p" id="go" style="width:100%">Protéger la clé et entrer</button></div>
+      <div id="m"></div></div>
+      <p class="tiny" style="text-align:center">La clé ne quitte jamais cet appareil : rien n'est envoyé sur internet.</p></div>`;
+    $("#go").onclick = async () => {
+      const m = $("#m"); m.innerHTML = "";
+      const f = $("#kf").files[0]; const p1 = $("#p1").value, p2 = $("#p2").value;
+      if (!f) return (m.innerHTML = `<div class="msg err">Choisissez votre fichier générateur.</div>`);
+      if (p1.length < 8) return (m.innerHTML = `<div class="msg err">Le mot de passe doit avoir au moins 8 caractères.</div>`);
+      const text = await f.text(); let jwk = null, boxed = null;
+      try { const j = JSON.parse(text); if (j && j.kind === "odp-admin-key") boxed = j; } catch (e) {}
+      if (boxed) {
+        try { jwk = await openKey(boxed, p1); } catch (e) { return (m.innerHTML = `<div class="msg err">Ce fichier de clé chiffrée ne s'ouvre pas avec ce mot de passe (utilisez le mot de passe de l'appareil d'origine).</div>`); }
+      } else jwk = extractJwk(text);
+      if (!jwk) return (m.innerHTML = `<div class="msg err">Aucune clé trouvée dans ce fichier. Choisissez le générateur de codes de Pro Campus.</div>`);
+      if (p1 !== p2) return (m.innerHTML = `<div class="msg err">Les deux mots de passe ne sont pas identiques.</div>`);
+      localStorage.setItem(K_KEY, JSON.stringify(await sealKey(jwk, p1)));
+      PRIV = jwk; importOld(true); mainScreen(); toast("Clé protégée. Bienvenue !");
+    };
+    return;
+  }
+  app.innerHTML = `<div class="lock"><div class="card" style="text-align:center"><img src="icon-192.png" alt="">
+    <h1>Administration</h1><p class="muted">Œil de Parent by ProCampus</p>
+    <input type="password" id="pw" placeholder="Mot de passe administrateur" autocomplete="current-password" style="margin-top:.6rem;text-align:center">
+    <div class="row"><button class="btn p" id="go" style="width:100%">Entrer</button></div><div id="m"></div></div>
+    <p class="tiny" style="text-align:center"><a href="#" id="forget" style="color:var(--ink3)">Changer d'appareil ou réinitialiser la clé</a></p></div>`;
+  const go = async () => {
+    try { PRIV = await openKey(box, $("#pw").value); mainScreen(); }
+    catch (e) { $("#m").innerHTML = `<div class="msg err">Mot de passe incorrect.</div>`; $("#pw").select(); }
+  };
+  $("#go").onclick = go; $("#pw").onkeydown = (e) => { if (e.key === "Enter") go(); }; setTimeout(() => $("#pw").focus(), 50);
+  $("#forget").onclick = (e) => { e.preventDefault(); if (confirm("Retirer la clé de ce navigateur ? Le registre des ventes est conservé. Il faudra redonner le fichier générateur.")) { localStorage.removeItem(K_KEY); lockScreen(); } };
+}
+
+/* =================== Écran principal =================== */
+const TABS = [["home", "Tableau de bord"], ["new", "Nouveau code"], ["clients", "Clients"], ["verify", "Vérifier un code"], ["messages", "Messages"], ["settings", "Réglages"]];
+let TAB = "home";
+function mainScreen() {
+  $("#app").innerHTML = `<div class="wrap"><header class="top"><img src="icon-192.png" alt=""><div><h1>Administration</h1><small>Œil de Parent by ProCampus</small></div><span class="sp"></span><button class="lockbtn" id="lock">Verrouiller</button></header>
+    <nav class="tabs" role="tablist">${TABS.map(([id, n]) => `<button role="tab" data-tab="${id}" aria-selected="${id === TAB}">${n}</button>`).join("")}</nav><main id="main"></main></div>`;
+  $("#lock").onclick = () => { PRIV = null; lockScreen(); };
+  $$("[data-tab]").forEach((b) => (b.onclick = () => { TAB = b.dataset.tab; mainScreen(); }));
+  ({ home: viewHome, new: viewNew, clients: viewClients, verify: viewVerify, messages: viewMessages, settings: viewSettings })[TAB]();
+}
+/* ---------- Tableau de bord ---------- */
+function viewHome() {
+  const S = DATA.sales, now = new Date();
+  const day0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(), mon0 = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  const sum = (a) => a.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+  const today = S.filter((x) => x.t >= day0), month = S.filter((x) => x.t >= mon0);
+  const byClass = CLASSES.map((c) => ({ c, n: S.filter((x) => x.cls === c.id).length, f: sum(S.filter((x) => x.cls === c.id)) })).filter((x) => x.n);
+  const maxN = Math.max(1, ...byClass.map((x) => x.n));
+  const months = []; for (let i = 5; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1), e = new Date(now.getFullYear(), now.getMonth() - i + 1, 1); const a = S.filter((x) => x.t >= d.getTime() && x.t < e.getTime()); months.push({ l: d.toLocaleDateString("fr-FR", { month: "short", year: "2-digit" }), n: a.length, f: sum(a) }); }
+  const useF = months.some((m) => m.f > 0); const maxM = Math.max(1, ...months.map((m) => (useF ? m.f : m.n)));
+  $("#main").innerHTML = `<div class="grid g4">
+      <div class="kpi hl"><small>Ventes aujourd'hui</small><b>${today.length}</b><small>${fmtF(sum(today))}</small></div>
+      <div class="kpi"><small>Ventes ce mois</small><b>${month.length}</b><small>${fmtF(sum(month))}</small></div>
+      <div class="kpi"><small>Total des ventes</small><b>${S.length}</b><small>${fmtF(sum(S))}</small></div>
+      <div class="kpi"><small>Familles</small><b>${new Set(S.map((x) => x.tel || x.parent || x.dev)).size}</b><small>${new Set(S.map((x) => x.dev)).size} téléphones</small></div></div>
+    <div class="grid g2" style="margin-top:1rem">
+      <div class="card"><h2>Ventes par classe</h2>${byClass.length ? `<div class="bars">${byClass.map((x) => `<div class="bar"><span>${esc(x.c.name)}</span><i style="width:${(x.n / maxN) * 100}%"></i><span>${x.n}</span></div>`).join("")}</div>` : `<p class="muted">Aucune vente enregistrée pour l'instant.</p>`}</div>
+      <div class="card"><h2>Chiffre d'affaires (6 derniers mois)</h2><div class="bars">${months.map((m) => `<div class="bar"><span>${m.l}</span><i style="width:${((useF ? m.f : m.n) / maxM) * 100}%"></i><span>${useF ? fmtF(m.f).replace(" F", "") : m.n}</span></div>`).join("")}</div><p class="tiny" style="margin-top:.6rem">${useF ? "En francs CFA." : "En nombre de ventes (saisissez les montants pour voir le chiffre d'affaires)."}</p></div></div>
+    <div class="grid g2">
+      <div class="card"><h2>Dernières ventes</h2>${S.length ? `<div class="tw"><table><tbody>${S.slice(-6).reverse().map((x) => `<tr><td>${fmtD(x.t)}</td><td>${esc(x.parent || "—")}</td><td><span class="pill ${clsById(x.cls).app === "college" ? "col" : ""}">${esc(clsById(x.cls).name)}</span></td><td>${x.amount ? fmtF(x.amount) : ""}</td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">Créez votre premier code dans l'onglet « Nouveau code ».</p>`}
+        <div class="row"><button class="btn p" data-go="new">+ Nouveau code</button></div></div>
+      <div class="card links"><h2>Liens utiles</h2>
+        <a href="${APPS.primaire.url}" target="_blank" rel="noopener">Application Œil de Parent <small>préscolaire → CM2</small></a>
+        <a href="${APPS.college.url}" target="_blank" rel="noopener">Œil de Parent Collège <small>6e → 3e</small></a>
+        <a href="${APPS.primaire.repo}" target="_blank" rel="noopener">Dépôt GitHub <small>fichiers de l'application</small></a>
+        <a href="${APPS.primaire.repo}/actions" target="_blank" rel="noopener">Mises en ligne <small>suivi des publications</small></a></div></div>
+    <div class="card"><h2>Synchronisation en ligne</h2><p class="muted" style="margin:0">Étape 2 : relier cet espace à une base de données en ligne pour retrouver le même registre sur tous vos appareils, voir les activations et suspendre un code. En attendant, pensez à <b>sauvegarder le registre</b> (Réglages) régulièrement.</p></div>`;
+  $$("[data-go]").forEach((b) => (b.onclick = () => { TAB = b.dataset.go; mainScreen(); }));
+}
+/* ---------- Nouveau code ---------- */
+function classOptions(sel) {
+  return `<optgroup label="Œil de Parent (préscolaire et primaire)">${CLASSES.filter((c) => c.app === "primaire").map((c) => `<option value="${c.id}" ${c.id === sel ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</optgroup>
+    <optgroup label="Œil de Parent Collège">${CLASSES.filter((c) => c.app === "college").map((c) => `<option value="${c.id}" ${c.id === sel ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</optgroup>`;
+}
+function buildMessage(x, code) {
+  const c = clsById(x.cls), A = APPS[c.app]; const link = A.url + "#/activer/" + code;
+  const tpl = DATA.templates.activation || DEFAULT_TPL.activation;
+  return tpl.replace(/\{parent\}/g, x.parent || "").replace(/\{enfant\}/g, x.child || "votre enfant").replace(/\{classe\}/g, c.name).replace(/\{application\}/g, A.name)
+    .replace(/\{lien\}/g, link).replace(/\{code\}/g, code).replace(/\{telephone\}/g, x.dev).replace(/Bonjour ,/g, "Bonjour,");
+}
+function viewNew() {
+  const last = DATA.settings.lastClass || "cm2";
+  $("#main").innerHTML = `<div class="grid g2"><div class="card"><h2>Créer un code d'activation</h2>
+      <label for="dev">Code du téléphone envoyé par le parent</label><input id="dev" placeholder="PC-XXXXX-XXXXX" autocomplete="off" autocapitalize="characters">
+      <label for="cls">Classe de l'enfant</label><select id="cls">${classOptions(last)}</select>
+      <div class="two"><div><label for="parent">Nom du parent</label><input id="parent" placeholder="Ex. : M. Sawadogo"></div><div><label for="tel">Téléphone WhatsApp</label><input id="tel" inputmode="tel" placeholder="70 00 00 00"></div></div>
+      <div class="two"><div><label for="child">Prénom de l'enfant</label><input id="child" placeholder="Facultatif"></div><div><label for="city">Ville</label><input id="city" placeholder="Facultatif"></div></div>
+      <div class="two"><div><label for="amount">Montant payé (F CFA)</label><input id="amount" inputmode="numeric" placeholder="0"></div><div><label for="pay">Paiement</label><select id="pay">${PAY.map((p) => `<option>${p}</option>`).join("")}</select></div></div>
+      <label for="note">Note</label><input id="note" placeholder="Facultatif">
+      <div class="row"><button class="btn p" id="gen" style="flex:1">Créer le code</button></div><div id="m"></div></div>
+    <div class="card" id="out"><h2>Résultat</h2><p class="muted">Le code et le message prêt à envoyer apparaîtront ici.</p></div></div>`;
+  const setPrice = () => { if ($("#amount").dataset.touched) return; const p = DATA.prices[$("#cls").value]; $("#amount").value = p || ""; };
+  $("#amount").oninput = () => ($("#amount").dataset.touched = "1");
+  $("#cls").onchange = setPrice; setPrice();
+  $("#gen").onclick = async () => {
+    const m = $("#m"); m.innerHTML = "";
+    const dev = normDev($("#dev").value);
+    if (!devOK(dev)) return (m.innerHTML = `<div class="msg err">Le code du téléphone doit ressembler à PC-ABCDE-FGH23.</div>`);
+    const c = clsById($("#cls").value);
+    const dup = DATA.sales.find((x) => x.dev === dev && x.cls === c.id);
+    const code = await signCode(c.product, dev);
+    const x = { id: uid(), t: Date.now(), dev, cls: c.id, product: c.product, parent: $("#parent").value.trim(), tel: normTel($("#tel").value), child: $("#child").value.trim(), city: $("#city").value.trim(), amount: Number(String($("#amount").value).replace(/\D/g, "")) || 0, pay: $("#pay").value, note: $("#note").value.trim(), code };
+    if (!dup) { DATA.sales.push(x); DATA.settings.lastClass = c.id; save(); }
+    showResult(x, dup);
+  };
+}
+function showResult(x, dup) {
+  const msg = buildMessage(x, x.code), wa = (x.tel ? "https://wa.me/" + x.tel : "https://wa.me/") + "?text=" + encodeURIComponent(msg);
+  $("#out").innerHTML = `<h2>Code pour ${esc(x.parent || x.dev)}</h2>
+    ${dup ? `<div class="msg info">Ce téléphone a déjà un code pour cette classe (vente du ${fmtD(dup.t)}). Le même code est redonné ; aucune nouvelle vente n'est enregistrée.</div>` : `<div class="msg ok">Vente enregistrée dans le registre.</div>`}
+    <div class="result"><b>Code d'activation · ${esc(clsById(x.cls).name)}</b><div class="code" style="margin-top:.4rem">${esc(x.code)}</div></div>
+    <label for="msgt">Message prêt à envoyer</label><textarea id="msgt" style="min-height:190px">${esc(msg)}</textarea>
+    <div class="row"><button class="btn g" id="cp">Copier le message</button><a class="btn o" id="wa" href="${wa}" target="_blank" rel="noopener">Envoyer par WhatsApp</a></div>`;
+  $("#cp").onclick = () => copy($("#msgt").value, $("#cp"));
+  $("#msgt").oninput = () => ($("#wa").href = (x.tel ? "https://wa.me/" + x.tel : "https://wa.me/") + "?text=" + encodeURIComponent($("#msgt").value));
+}
+async function copy(t, btn) { try { await navigator.clipboard.writeText(t); } catch (e) { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); } if (btn) { const o = btn.textContent; btn.textContent = "Copié"; setTimeout(() => (btn.textContent = o), 1400); } }
+/* ---------- Clients ---------- */
+function viewClients() {
+  $("#main").innerHTML = `<div class="card"><h2>Registre des ventes</h2>
+    <div class="two"><input id="q" placeholder="Rechercher : nom, téléphone, code…"><select id="f"><option value="">Toutes les classes</option>${classOptions("")}</select></div>
+    <div class="tw" style="margin-top:.8rem"><table><thead><tr><th>Date</th><th>Parent</th><th>Enfant</th><th>Classe</th><th>Téléphone (appareil)</th><th>Montant</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+    <p class="tiny" id="tot" style="margin-top:.6rem"></p>
+    <div class="row"><button class="btn g" id="csv">Exporter pour Excel (CSV)</button></div></div>`;
+  const draw = () => {
+    const q = $("#q").value.trim().toLowerCase(), f = $("#f").value;
+    const rows = DATA.sales.filter((x) => (!f || x.cls === f) && (!q || [x.parent, x.tel, x.child, x.dev, x.city, x.note].join(" ").toLowerCase().includes(q))).slice().reverse();
+    $("#tb").innerHTML = rows.map((x) => `<tr><td>${fmtD(x.t)}</td><td>${esc(x.parent || "—")}${x.tel ? `<div class="tiny">${esc(x.tel)}</div>` : ""}</td><td>${esc(x.child || "")}</td><td><span class="pill ${clsById(x.cls).app === "college" ? "col" : ""}">${esc(clsById(x.cls).name)}</span></td><td style="font-family:ui-monospace,Consolas,monospace;font-size:.8rem">${esc(x.dev)}</td><td>${x.amount ? fmtF(x.amount) : ""}<div class="tiny">${esc(x.pay || "")}</div></td>
+      <td><div class="row" style="margin:0;gap:.3rem;flex-wrap:nowrap"><button class="btn g sm" data-re="${x.id}">Renvoyer</button><button class="btn r sm" data-del="${x.id}" title="Supprimer">✕</button></div></td></tr>`).join("") || `<tr><td colspan="7" class="muted">Aucune vente.</td></tr>`;
+    $("#tot").textContent = `${rows.length} vente${rows.length > 1 ? "s" : ""} · ${fmtF(rows.reduce((s, x) => s + (x.amount || 0), 0))}`;
+    $$("[data-re]").forEach((b) => (b.onclick = async () => { const x = DATA.sales.find((y) => y.id === b.dataset.re); x.code = x.code || (await signCode(clsById(x.cls).product, x.dev)); TAB = "new"; mainScreen(); showResult(x, null); $(".msg.ok") && ($(".msg.ok").textContent = "Code retrouvé (vente déjà enregistrée)."); }));
+    $$("[data-del]").forEach((b) => (b.onclick = () => { if (confirm("Supprimer cette vente du registre ? (le code reste valable sur le téléphone)")) { DATA.sales = DATA.sales.filter((y) => y.id !== b.dataset.del); save(); draw(); } }));
+  };
+  $("#q").oninput = draw; $("#f").onchange = draw; draw();
+  $("#csv").onclick = () => {
+    const rows = [["Date", "Parent", "Telephone WhatsApp", "Enfant", "Ville", "Application", "Classe", "Code telephone", "Montant", "Paiement", "Note"], ...DATA.sales.map((x) => [new Date(x.t).toLocaleString("fr-FR"), x.parent, x.tel, x.child, x.city, APPS[clsById(x.cls).app].name, clsById(x.cls).name, x.dev, x.amount || 0, x.pay, x.note])];
+    download("registre_ventes_oeil_de_parent.csv", "﻿" + rows.map((r) => r.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(";")).join("\n"), "text/csv");
+  };
+}
+function download(name, text, type) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+/* ---------- Vérifier un code ---------- */
+function viewVerify() {
+  $("#main").innerHTML = `<div class="card" style="max-width:640px"><h2>Vérifier un code d'activation</h2><p class="muted" style="margin-top:0">Un parent dit que son code ne marche pas ? Collez le code de son téléphone et le code reçu.</p>
+    <label for="dev">Code du téléphone</label><input id="dev" placeholder="PC-XXXXX-XXXXX" autocapitalize="characters">
+    <label for="code">Code d'activation</label><textarea id="code" placeholder="Collez le code d'activation"></textarea>
+    <div class="row"><button class="btn p" id="go">Vérifier</button></div><div id="m"></div></div>`;
+  $("#go").onclick = async () => {
+    const dev = normDev($("#dev").value), code = $("#code").value.trim().replace(/^.*#\/activer\//, "").replace(/\s+/g, ""); const m = $("#m");
+    if (!devOK(dev)) return (m.innerHTML = `<div class="msg err">Le code du téléphone doit ressembler à PC-ABCDE-FGH23.</div>`);
+    for (const c of CLASSES) if (await verifyCode(c.product, dev, code)) return (m.innerHTML = `<div class="msg ok">Code valable pour ce téléphone : ${esc(APPS[c.app].name)}, classe ${esc(c.name)}.</div>`);
+    for (const [p, n] of Object.entries(OLD_PRODUCTS)) if (await verifyCode(p, dev, code)) return (m.innerHTML = `<div class="msg ok">Code valable pour ce téléphone : ${esc(n)}.</div>`);
+    const other = DATA.sales.find((x) => x.code === code);
+    m.innerHTML = `<div class="msg err">Ce code ne correspond pas à ce téléphone.${other ? ` Il a été créé pour le téléphone ${esc(other.dev)} (${esc(other.parent || "")}) : le parent a peut-être changé de téléphone ou de navigateur.` : " Vérifiez le code du téléphone (il change si le parent efface les données du navigateur ou change de navigateur)."}</div>`;
+  };
+}
+/* ---------- Messages ---------- */
+const DEFAULT_TPL = {
+  activation: "Bonjour {parent},\n\nMerci pour votre achat de {application} by ProCampus pour {enfant} (classe : {classe}).\n\n1. Ouvrez ce lien sur le téléphone {telephone} :\n{lien}\n\n2. L'application s'active toute seule. Créez ensuite votre compte parent (identifiant, mot de passe et code secret).\n\nSi on vous demande le code d'activation, collez celui-ci :\n{code}\n\nCe code ne fonctionne que sur ce téléphone. Pro Campus reste à votre disposition.",
+  relance: "Bonjour {parent},\n\nComment se passent les révisions de {enfant} avec Œil de Parent ? Pensez à ouvrir l'espace parents pour suivre ses progrès, matière par matière, et à lui faire passer l'examen blanc chaque semaine.\n\nPro Campus",
+  nouveautes: "Bonjour {parent},\n\nDe nouvelles leçons et de nouveaux exercices sont disponibles dans Œil de Parent. Ouvrez l'application : la mise à jour se fait toute seule.\n\nPro Campus",
+};
+function viewMessages() {
+  const T = { ...DEFAULT_TPL, ...DATA.templates };
+  $("#main").innerHTML = `<div class="card"><h2>Modèles de messages</h2><p class="muted" style="margin-top:0">Mots remplacés automatiquement : {parent} {enfant} {classe} {application} {lien} {code} {telephone}</p>
+    ${[["activation", "Message d'activation (envoyé avec le code)"], ["relance", "Relance : suivi des révisions"], ["nouveautes", "Annonce de nouveautés"]].map(([k, n]) => `<label for="t-${k}">${n}</label><textarea id="t-${k}" style="min-height:${k === "activation" ? 220 : 120}px">${esc(T[k])}</textarea>`).join("")}
+    <div class="row"><button class="btn p" id="sv">Enregistrer les modèles</button><button class="btn g" id="rs">Revenir aux modèles d'origine</button></div></div>
+    <div class="card"><h2>Envoyer un message à plusieurs parents</h2><p class="muted" style="margin-top:0">Choisissez le modèle et la classe : un bouton WhatsApp s'affiche pour chaque parent.</p>
+    <div class="two"><select id="mt"><option value="relance">Relance</option><option value="nouveautes">Nouveautés</option></select><select id="mc"><option value="">Toutes les classes</option>${classOptions("")}</select></div>
+    <div id="ml" style="margin-top:.8rem"></div></div>`;
+  $("#sv").onclick = () => { ["activation", "relance", "nouveautes"].forEach((k) => (DATA.templates[k] = $("#t-" + k).value)); save(); toast("Modèles enregistrés"); };
+  $("#rs").onclick = () => { DATA.templates = {}; save(); viewMessages(); };
+  const drawL = () => {
+    const k = $("#mt").value, c = $("#mc").value; const seen = new Set();
+    const list = DATA.sales.filter((x) => x.tel && (!c || x.cls === c) && !seen.has(x.tel) && seen.add(x.tel));
+    $("#ml").innerHTML = list.length ? list.map((x) => { const t = (DATA.templates[k] || DEFAULT_TPL[k]).replace(/\{parent\}/g, x.parent || "").replace(/\{enfant\}/g, x.child || "votre enfant").replace(/\{classe\}/g, clsById(x.cls).name).replace(/\{application\}/g, APPS[clsById(x.cls).app].name).replace(/Bonjour ,/g, "Bonjour,");
+      return `<div class="row" style="margin-top:.4rem;justify-content:space-between;background:var(--bg);border-radius:12px;padding:.5rem .7rem"><span><b>${esc(x.parent || x.tel)}</b> <span class="tiny">${esc(clsById(x.cls).name)}</span></span><a class="btn o sm" target="_blank" rel="noopener" href="https://wa.me/${x.tel}?text=${encodeURIComponent(t)}">WhatsApp</a></div>`; }).join("") : `<p class="muted">Aucun parent avec un numéro WhatsApp pour ce choix.</p>`;
+  };
+  $("#mt").onchange = drawL; $("#mc").onchange = drawL; drawL();
+}
+/* ---------- Réglages ---------- */
+function viewSettings() {
+  $("#main").innerHTML = `<div class="grid g2"><div class="card"><h2>Prix par classe (F CFA)</h2><p class="muted" style="margin-top:0">Rempli automatiquement lors de la création d'un code.</p>
+      <div class="two">${CLASSES.map((c) => `<div><label for="pr-${c.id}" style="margin-top:.4rem">${esc(c.name)}</label><input id="pr-${c.id}" inputmode="numeric" value="${DATA.prices[c.id] || ""}" placeholder="—"></div>`).join("")}</div>
+      <div class="row"><button class="btn p" id="svp">Enregistrer les prix</button></div></div>
+    <div><div class="card"><h2>Sauvegarde du registre</h2><p class="muted" style="margin-top:0">Le registre est gardé dans ce navigateur. Faites une sauvegarde chaque semaine (clé USB, Drive).</p>
+      <div class="row"><button class="btn p" id="bk">Télécharger la sauvegarde</button><label class="btn g" style="margin:0">Restaurer<input type="file" id="rsf" accept=".json" hidden></label></div>
+      <div class="row"><button class="btn g" id="old">Reprendre l'ancien registre du générateur</button></div><div id="mo"></div></div>
+    <div class="card"><h2>Sécurité</h2>
+      <label for="op">Mot de passe actuel</label><input type="password" id="op" autocomplete="current-password">
+      <label for="np">Nouveau mot de passe</label><input type="password" id="np" autocomplete="new-password">
+      <div class="row"><button class="btn g" id="chp">Changer le mot de passe</button></div>
+      <div class="row"><button class="btn g" id="exk">Exporter la clé chiffrée (pour un autre appareil)</button></div>
+      <p class="tiny">Ce fichier ne s'ouvre qu'avec votre mot de passe. Pour utiliser l'administration sur votre téléphone : ouvrez cette page sur le téléphone et donnez-lui ce fichier.</p><div id="ms"></div></div></div></div>`;
+  $("#svp").onclick = () => { CLASSES.forEach((c) => { const v = Number(String($("#pr-" + c.id).value).replace(/\D/g, "")); if (v) DATA.prices[c.id] = v; else delete DATA.prices[c.id]; }); save(); toast("Prix enregistrés"); };
+  $("#bk").onclick = () => download(`sauvegarde_admin_oeil_de_parent_${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ kind: "odp-admin-data", v: 1, saved: Date.now(), data: DATA }, null, 1), "application/json");
+  $("#rsf").onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); if (j.kind !== "odp-admin-data") throw 0;
+      const ids = new Set(DATA.sales.map((x) => x.id)); const add = (j.data.sales || []).filter((x) => !ids.has(x.id));
+      DATA.sales = [...DATA.sales, ...add].sort((a, b) => a.t - b.t); DATA.prices = { ...j.data.prices, ...DATA.prices }; DATA.templates = { ...j.data.templates, ...DATA.templates }; save();
+      $("#mo").innerHTML = `<div class="msg ok">${add.length} vente(s) ajoutée(s) depuis la sauvegarde.</div>`; } catch (er) { $("#mo").innerHTML = `<div class="msg err">Ce fichier n'est pas une sauvegarde de l'administration.</div>`; }
+  };
+  $("#old").onclick = () => { const n = importOld(false); $("#mo").innerHTML = n ? `<div class="msg ok">${n} ancienne(s) vente(s) reprise(s).</div>` : `<div class="msg info">Aucun ancien registre trouvé dans ce navigateur. Exportez-le en CSV depuis l'ancien générateur si besoin.</div>`; };
+  $("#chp").onclick = async () => {
+    const box = JSON.parse(localStorage.getItem(K_KEY)); const ms = $("#ms");
+    try { const jwk = await openKey(box, $("#op").value); if ($("#np").value.length < 8) return (ms.innerHTML = `<div class="msg err">8 caractères au moins.</div>`); localStorage.setItem(K_KEY, JSON.stringify(await sealKey(jwk, $("#np").value))); ms.innerHTML = `<div class="msg ok">Mot de passe changé.</div>`; $("#op").value = $("#np").value = ""; }
+    catch (e) { ms.innerHTML = `<div class="msg err">Mot de passe actuel incorrect.</div>`; }
+  };
+  $("#exk").onclick = () => download("cle_chiffree_oeil_de_parent.json", localStorage.getItem(K_KEY), "application/json");
+}
+/* Ancien registre du générateur (même navigateur) */
+function importOld(silent) {
+  let old = []; try { old = JSON.parse(localStorage.getItem(K_OLD) || "[]"); } catch (e) {}
+  const have = new Set(DATA.sales.map((x) => x.dev + "|" + x.t)); let n = 0;
+  old.forEach((r) => { if (!r || !r.dev || have.has(r.dev + "|" + r.t)) return; const cl = (CLASSES.find((c) => c.name === r.cls || c.name.startsWith(r.cls || "CM2")) || clsById("cm2")).id;
+    DATA.sales.push({ id: uid(), t: r.t, dev: r.dev, cls: cl, product: clsById(cl).product, parent: r.who || "", tel: "", child: "", city: "", amount: 0, pay: "", note: "Repris de l'ancien générateur" }); n++; });
+  if (n) { DATA.sales.sort((a, b) => a.t - b.t); save(); if (!silent) toast(n + " ancienne(s) vente(s) reprise(s)"); }
+  return n;
+}
+if (!(window.crypto && crypto.subtle)) $("#app").innerHTML = `<div class="lock"><div class="card"><h1>Navigateur non compatible</h1><p>Ouvrez cette page avec Chrome ou Edge récents, depuis son adresse https.</p></div></div>`;
+else lockScreen();
+</script>
+</body>
+</html>
