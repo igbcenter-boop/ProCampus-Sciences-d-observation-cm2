@@ -66,3 +66,10 @@ Le générateur de codes d'activation est un outil privé de Pro Campus : il ne 
 Après chaque changement, changer aussi le nom de version dans `sw.js` (ligne `const CACHE = ...`) et `APP_VERSION` dans `matieres/catalogue.js`, pour que les téléphones reçoivent la nouvelle version.
 
 Une classe n'apparaît dans l'application que lorsqu'au moins une de ses matières est prête. En préscolaire et au CP, chaque question a un bouton « Écouter la question » : Madame Kaboré lit la question et les réponses aux enfants qui ne lisent pas encore.
+
+
+## Espace d'administration et base en ligne
+
+- `admin.html` : espace d'administration (codes d'activation, registre des ventes, activations, suspensions, annonces). Il ne contient aucune clé privée : la clé est importée une fois depuis le générateur et chiffrée avec le mot de passe administrateur dans le navigateur.
+- `en-ligne.js` : liaison de l'application avec la base Supabase (signalement des activations, suspensions, annonces). **Ne pas retirer** la ligne `<script src="en-ligne.js" defer></script>` à la fin de `index.html`.
+- Base Supabase : projet `nrssemwtkaaxpuwsdqyd`. Tables `admins`, `sales`, `activations`, `revoked`, `announcements`, protégées par RLS. Seule la clé publique (« publishable ») figure dans le code.

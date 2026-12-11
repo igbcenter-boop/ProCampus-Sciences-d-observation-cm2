@@ -20,6 +20,11 @@ header.top{display:flex;align-items:center;gap:.75rem;padding:.4rem 0 1rem}
 header.top img{width:44px;height:44px;border-radius:12px;box-shadow:0 6px 14px -6px rgba(30,42,138,.55)}
 header.top h1{font-size:1.2rem;margin:0;line-height:1.1}header.top small{color:var(--ink3);font-size:.8rem}
 header.top .sp{flex:1}
+.sync{border:0;border-radius:99px;padding:.4rem .8rem;font-size:.8rem;font-weight:700;cursor:pointer;background:#fff;box-shadow:var(--shadow);white-space:nowrap}
+.sync::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:.4rem;background:#B8BED8;vertical-align:middle}
+.sync.ok::before,.sync.idle::before{background:#22B57A}.sync.busy::before{background:var(--mango);animation:blk 1s infinite}.sync.err::before{background:var(--ko)}
+@keyframes blk{50%{opacity:.3}}
+@media(max-width:560px){header.top h1,header.top small{display:none}.sync{font-size:.72rem;padding:.35rem .6rem}.lockbtn{padding:.4rem .6rem;font-size:.8rem}}
 .lockbtn{border:0;background:#fff;border-radius:12px;padding:.5rem .8rem;font-weight:700;box-shadow:var(--shadow);cursor:pointer}
 nav.tabs{display:flex;gap:.35rem;overflow-x:auto;padding:.3rem;background:rgba(255,255,255,.7);border-radius:16px;box-shadow:inset 0 1px 3px rgba(27,30,60,.08);margin-bottom:1rem;scrollbar-width:none}
 nav.tabs button{flex:none;border:0;background:transparent;padding:.6rem .95rem;border-radius:12px;font-weight:700;color:var(--ink2);cursor:pointer;white-space:nowrap}
@@ -106,6 +111,53 @@ const CLASSES = [
 ];
 /* anciens codes encore valables (vérification) */
 const OLD_PRODUCTS = { PCCM2: "CM2 (ancien code Sciences)", PCHIST: "CM2", PCGEOG: "CM2", PCGRAM: "CM2", PCCONJ: "CM2", PCORTH: "CM2", PCVOCA: "CM2", PCEXPR: "CM2", PCGEOM: "CM2", PCMETR: "CM2", PCARIT: "CM2", PCECM: "CM2", PCTIC: "CM2" };
+/* Base de données en ligne (Supabase) : la clé publique peut être publiée sans risque, les tables sont protégées (RLS) */
+const SB = { url: "https://nrssemwtkaaxpuwsdqyd.supabase.co", key: "sb_publishable_7AqCdCnV4kGkvgthkD0__Q_KSTgklE9" };
+const K_SESS = "odp_admin_sb";
+let SESS = (() => { try { return JSON.parse(localStorage.getItem(K_SESS) || "null"); } catch (e) { return null; } })();
+let SYNC = { state: SESS ? "idle" : "off", msg: "" }, REVOKED = null;
+async function sbAuth(body, grant) {
+  const r = await fetch(SB.url + "/auth/v1/token?grant_type=" + grant, { method: "POST", headers: { apikey: SB.key, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(/invalid/i.test(j.error_description || j.msg || j.error || "") ? "E-mail ou mot de passe incorrect." : (j.error_description || j.msg || j.message || "Erreur " + r.status));
+  SESS = { at: j.access_token, rt: j.refresh_token, exp: Date.now() + ((j.expires_in || 3600) - 60) * 1000, email: (j.user && j.user.email) || (SESS && SESS.email) || "" };
+  localStorage.setItem(K_SESS, JSON.stringify(SESS)); return SESS;
+}
+async function sbToken() {
+  if (!SESS) return null; if (Date.now() < SESS.exp) return SESS.at;
+  try { await sbAuth({ refresh_token: SESS.rt }, "refresh_token"); return SESS.at; } catch (e) { return null; }
+}
+async function sb(path, opt = {}) {
+  const tok = await sbToken(); if (!tok) throw new Error("Connexion expirée : reconnectez-vous (Réglages).");
+  const r = await fetch(SB.url + "/rest/v1/" + path, { ...opt, headers: { apikey: SB.key, Authorization: "Bearer " + tok, "Content-Type": "application/json", ...(opt.headers || {}) } });
+  const t = await r.text();
+  if (!r.ok) { let m = t; try { const j = JSON.parse(t); m = j.message || j.hint || t; } catch (e) {} throw new Error(m || "Erreur " + r.status); }
+  return t ? JSON.parse(t) : null;
+}
+const toRow = (x) => ({ id: x.id, t: new Date(x.t).toISOString(), dev: x.dev, cls: x.cls, product: x.product, parent: x.parent || null, tel: x.tel || null, child: x.child || null, city: x.city || null, amount: x.amount || 0, pay: x.pay || null, note: x.note || null, code: x.code || null, updated_at: new Date().toISOString() });
+const fromRow = (r) => ({ id: r.id, t: Date.parse(r.t), dev: r.dev, cls: r.cls, product: r.product, parent: r.parent || "", tel: r.tel || "", child: r.child || "", city: r.city || "", amount: r.amount || 0, pay: r.pay || "", note: r.note || "", code: r.code || "", synced: true });
+function setSync(state, msg) {
+  SYNC = { state, msg: msg || "" }; const el = $("#sync"); if (!el) return;
+  const t = { off: "Hors ligne · se connecter", busy: "Synchronisation…", ok: "En ligne · à jour", err: "Erreur de synchronisation", idle: "En ligne" }[state];
+  el.className = "sync " + state; el.textContent = t; el.title = msg || "";
+}
+async function syncNow() {
+  if (!SESS) return setSync("off");
+  setSync("busy");
+  try {
+    DATA.deleted = DATA.deleted || [];
+    if (DATA.deleted.length) { await sb("sales?id=in.(" + DATA.deleted.map(encodeURIComponent).join(",") + ")", { method: "DELETE" }); DATA.deleted = []; save(); }
+    const pend = DATA.sales.filter((x) => !x.synced);
+    if (pend.length) { await sb("sales?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(pend.map(toRow)) }); pend.forEach((x) => (x.synced = true)); save(); }
+    const rows = await sb("sales?select=*&order=t.asc");
+    const ids = new Set(rows.map((r) => r.id)); const map = new Map(DATA.sales.filter((x) => !x.synced || ids.has(x.id)).map((x) => [x.id, x]));
+    rows.forEach((r) => map.set(r.id, fromRow(r)));
+    DATA.sales = [...map.values()].sort((a, b) => a.t - b.t); DATA.lastSync = Date.now(); save();
+    setSync("ok", "Dernière synchronisation : " + new Date().toLocaleTimeString("fr-FR"));
+    return true;
+  } catch (e) { setSync("err", e.message); return false; }
+}
+async function loadRevoked() { try { REVOKED = new Set((await sb("revoked?select=device,product")).map((r) => r.device + "|" + r.product)); } catch (e) { REVOKED = null; } return REVOKED; }
 const PAY = ["Orange Money", "Moov Money", "Telecel Money", "Espèces", "Virement", "Gratuit (offert)"];
 const clsById = (id) => CLASSES.find((c) => c.id === id) || CLASSES[8];
 let PRIV = null; /* clé privée déchiffrée (en mémoire seulement) */
@@ -208,14 +260,17 @@ function lockScreen() {
 }
 
 /* =================== Écran principal =================== */
-const TABS = [["home", "Tableau de bord"], ["new", "Nouveau code"], ["clients", "Clients"], ["verify", "Vérifier un code"], ["messages", "Messages"], ["settings", "Réglages"]];
+const TABS = [["home", "Tableau de bord"], ["new", "Nouveau code"], ["clients", "Clients"], ["acts", "Activations"], ["verify", "Vérifier un code"], ["messages", "Messages"], ["settings", "Réglages"]];
+let FIRST_SYNC = true;
 let TAB = "home";
 function mainScreen() {
-  $("#app").innerHTML = `<div class="wrap"><header class="top"><img src="icon-192.png" alt=""><div><h1>Administration</h1><small>Œil de Parent by ProCampus</small></div><span class="sp"></span><button class="lockbtn" id="lock">Verrouiller</button></header>
+  $("#app").innerHTML = `<div class="wrap"><header class="top"><img src="icon-192.png" alt=""><div><h1>Administration</h1><small>Œil de Parent by ProCampus</small></div><span class="sp"></span><button class="sync" id="sync" type="button"></button><button class="lockbtn" id="lock">Verrouiller</button></header>
     <nav class="tabs" role="tablist">${TABS.map(([id, n]) => `<button role="tab" data-tab="${id}" aria-selected="${id === TAB}">${n}</button>`).join("")}</nav><main id="main"></main></div>`;
   $("#lock").onclick = () => { PRIV = null; lockScreen(); };
+  setSync(SYNC.state, SYNC.msg); $("#sync").onclick = () => { if (!SESS) { TAB = "settings"; mainScreen(); } else syncNow().then(() => mainScreen()); };
   $$("[data-tab]").forEach((b) => (b.onclick = () => { TAB = b.dataset.tab; mainScreen(); }));
-  ({ home: viewHome, new: viewNew, clients: viewClients, verify: viewVerify, messages: viewMessages, settings: viewSettings })[TAB]();
+  ({ home: viewHome, new: viewNew, clients: viewClients, acts: viewActs, verify: viewVerify, messages: viewMessages, settings: viewSettings })[TAB]();
+  if (FIRST_SYNC && SESS) { FIRST_SYNC = false; syncNow().then((ok) => { if (ok && ["home", "clients"].includes(TAB)) mainScreen(); }); }
 }
 /* ---------- Tableau de bord ---------- */
 function viewHome() {
@@ -243,7 +298,7 @@ function viewHome() {
         <a href="${APPS.college.url}" target="_blank" rel="noopener">Œil de Parent Collège <small>6e → 3e</small></a>
         <a href="${APPS.primaire.repo}" target="_blank" rel="noopener">Dépôt GitHub <small>fichiers de l'application</small></a>
         <a href="${APPS.primaire.repo}/actions" target="_blank" rel="noopener">Mises en ligne <small>suivi des publications</small></a></div></div>
-    <div class="card"><h2>Synchronisation en ligne</h2><p class="muted" style="margin:0">Étape 2 : relier cet espace à une base de données en ligne pour retrouver le même registre sur tous vos appareils, voir les activations et suspendre un code. En attendant, pensez à <b>sauvegarder le registre</b> (Réglages) régulièrement.</p></div>`;
+    ${SESS ? "" : `<div class="card"><h2>Base de données en ligne</h2><p class="muted" style="margin:0">Connectez-vous (Réglages) pour retrouver le même registre sur tous vos appareils, voir les téléphones activés, suspendre un code et publier des annonces.</p></div>`}`;
   $$("[data-go]").forEach((b) => (b.onclick = () => { TAB = b.dataset.go; mainScreen(); }));
 }
 /* ---------- Nouveau code ---------- */
@@ -279,7 +334,7 @@ function viewNew() {
     const dup = DATA.sales.find((x) => x.dev === dev && x.cls === c.id);
     const code = await signCode(c.product, dev);
     const x = { id: uid(), t: Date.now(), dev, cls: c.id, product: c.product, parent: $("#parent").value.trim(), tel: normTel($("#tel").value), child: $("#child").value.trim(), city: $("#city").value.trim(), amount: Number(String($("#amount").value).replace(/\D/g, "")) || 0, pay: $("#pay").value, note: $("#note").value.trim(), code };
-    if (!dup) { DATA.sales.push(x); DATA.settings.lastClass = c.id; save(); }
+    if (!dup) { DATA.sales.push(x); DATA.settings.lastClass = c.id; save(); if (SESS) syncNow(); }
     showResult(x, dup);
   };
 }
@@ -305,18 +360,37 @@ function viewClients() {
     const q = $("#q").value.trim().toLowerCase(), f = $("#f").value;
     const rows = DATA.sales.filter((x) => (!f || x.cls === f) && (!q || [x.parent, x.tel, x.child, x.dev, x.city, x.note].join(" ").toLowerCase().includes(q))).slice().reverse();
     $("#tb").innerHTML = rows.map((x) => `<tr><td>${fmtD(x.t)}</td><td>${esc(x.parent || "—")}${x.tel ? `<div class="tiny">${esc(x.tel)}</div>` : ""}</td><td>${esc(x.child || "")}</td><td><span class="pill ${clsById(x.cls).app === "college" ? "col" : ""}">${esc(clsById(x.cls).name)}</span></td><td style="font-family:ui-monospace,Consolas,monospace;font-size:.8rem">${esc(x.dev)}</td><td>${x.amount ? fmtF(x.amount) : ""}<div class="tiny">${esc(x.pay || "")}</div></td>
-      <td><div class="row" style="margin:0;gap:.3rem;flex-wrap:nowrap"><button class="btn g sm" data-re="${x.id}">Renvoyer</button><button class="btn r sm" data-del="${x.id}" title="Supprimer">✕</button></div></td></tr>`).join("") || `<tr><td colspan="7" class="muted">Aucune vente.</td></tr>`;
+      <td><div class="row" style="margin:0;gap:.3rem;flex-wrap:nowrap"><button class="btn g sm" data-re="${x.id}">Renvoyer</button>${SESS && REVOKED ? (REVOKED.has(x.dev + "|" + x.product) ? `<button class="btn o sm" data-unrev="${x.id}">Rétablir</button>` : `<button class="btn r sm" data-rev="${x.id}">Suspendre</button>`) : ""}<button class="btn r sm" data-del="${x.id}" title="Supprimer">✕</button></div></td></tr>`).join("") || `<tr><td colspan="7" class="muted">Aucune vente.</td></tr>`;
     $("#tot").textContent = `${rows.length} vente${rows.length > 1 ? "s" : ""} · ${fmtF(rows.reduce((s, x) => s + (x.amount || 0), 0))}`;
     $$("[data-re]").forEach((b) => (b.onclick = async () => { const x = DATA.sales.find((y) => y.id === b.dataset.re); x.code = x.code || (await signCode(clsById(x.cls).product, x.dev)); TAB = "new"; mainScreen(); showResult(x, null); $(".msg.ok") && ($(".msg.ok").textContent = "Code retrouvé (vente déjà enregistrée)."); }));
-    $$("[data-del]").forEach((b) => (b.onclick = () => { if (confirm("Supprimer cette vente du registre ? (le code reste valable sur le téléphone)")) { DATA.sales = DATA.sales.filter((y) => y.id !== b.dataset.del); save(); draw(); } }));
+    $$("[data-rev]").forEach((b) => (b.onclick = async () => { const x = DATA.sales.find((y) => y.id === b.dataset.rev); const why = prompt("Suspendre l'accès de " + (x.parent || x.dev) + " (" + clsById(x.cls).name + ") ?\nLa prochaine fois que le téléphone sera connecté à internet, cette classe sera bloquée.\n\nRaison (facultatif) :", "Impayé"); if (why === null) return;
+      try { await sb("revoked?on_conflict=device,product", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ device: x.dev, product: x.product, reason: why }) }); REVOKED.add(x.dev + "|" + x.product); toast("Accès suspendu"); draw(); } catch (e) { toast(e.message); } }));
+    $$("[data-unrev]").forEach((b) => (b.onclick = async () => { const x = DATA.sales.find((y) => y.id === b.dataset.unrev);
+      try { await sb("revoked?device=eq." + encodeURIComponent(x.dev) + "&product=eq." + encodeURIComponent(x.product), { method: "DELETE" }); REVOKED.delete(x.dev + "|" + x.product); toast("Accès rétabli : renvoyez le code au parent pour qu'il le saisisse à nouveau."); draw(); } catch (e) { toast(e.message); } }));
+    $$("[data-del]").forEach((b) => (b.onclick = () => { if (confirm("Supprimer cette vente du registre ? (le code reste valable sur le téléphone)")) { const y = DATA.sales.find((z) => z.id === b.dataset.del); if (y && y.synced) { DATA.deleted = DATA.deleted || []; DATA.deleted.push(y.id); } DATA.sales = DATA.sales.filter((z) => z.id !== b.dataset.del); save(); draw(); if (SESS) syncNow(); } }));
   };
   $("#q").oninput = draw; $("#f").onchange = draw; draw();
+  if (SESS && !REVOKED) loadRevoked().then((r) => { if (r) draw(); });
   $("#csv").onclick = () => {
     const rows = [["Date", "Parent", "Telephone WhatsApp", "Enfant", "Ville", "Application", "Classe", "Code telephone", "Montant", "Paiement", "Note"], ...DATA.sales.map((x) => [new Date(x.t).toLocaleString("fr-FR"), x.parent, x.tel, x.child, x.city, APPS[clsById(x.cls).app].name, clsById(x.cls).name, x.dev, x.amount || 0, x.pay, x.note])];
     download("registre_ventes_oeil_de_parent.csv", "﻿" + rows.map((r) => r.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(";")).join("\n"), "text/csv");
   };
 }
 function download(name, text, type) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+/* ---------- Activations (envoyées par l'application) ---------- */
+async function viewActs() {
+  if (!SESS) { $("#main").innerHTML = `<div class="card"><h2>Activations</h2><p class="muted">Connectez-vous à la base en ligne (Réglages) pour voir les téléphones activés.</p><div class="row"><button class="btn p" id="gs">Aller aux réglages</button></div></div>`; $("#gs").onclick = () => { TAB = "settings"; mainScreen(); }; return; }
+  $("#main").innerHTML = `<div class="card"><h2>Téléphones activés</h2><p class="muted" style="margin-top:0">Chaque téléphone signale son activation dès qu'il est connecté à internet (code du téléphone et classe seulement, aucune donnée sur l'enfant).</p><div id="al" class="muted">Chargement…</div></div>`;
+  try {
+    const rows = await sb("activations?select=*&order=created_at.desc&limit=500");
+    const byDev = new Map(DATA.sales.map((x) => [x.dev, x]));
+    const prodName = (p) => (CLASSES.find((c) => c.product === p) || {}).name || OLD_PRODUCTS[p] || p;
+    const sold = new Set(DATA.sales.map((x) => x.dev + "|" + x.product));
+    const unknown = rows.filter((r) => !byDev.has(r.device)).length;
+    $("#al").innerHTML = `<div class="grid g4" style="margin-bottom:1rem"><div class="kpi hl"><small>Activations</small><b>${rows.length}</b></div><div class="kpi"><small>Téléphones</small><b>${new Set(rows.map((r) => r.device)).size}</b></div><div class="kpi"><small>Cette semaine</small><b>${rows.filter((r) => Date.parse(r.created_at) > Date.now() - 7 * 864e5).length}</b></div><div class="kpi"><small>Hors registre</small><b>${unknown}</b><small>téléphones sans vente enregistrée</small></div></div>
+      <div class="tw"><table><thead><tr><th>Date</th><th>Téléphone</th><th>Classe</th><th>Parent (registre)</th></tr></thead><tbody>${rows.map((r) => { const x = byDev.get(r.device); return `<tr><td>${fmtD(r.created_at)} <span class="tiny">${new Date(r.created_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span></td><td style="font-family:ui-monospace,Consolas,monospace;font-size:.8rem">${esc(r.device)}</td><td><span class="pill">${esc(prodName(r.product))}</span></td><td>${x ? esc(x.parent || "—") : `<span class="pill" style="background:var(--mangob);color:#7A4A00">Pas dans le registre</span>`}</td></tr>`; }).join("") || `<tr><td colspan="4" class="muted">Aucune activation signalée pour l'instant.</td></tr>`}</tbody></table></div>`;
+  } catch (e) { $("#al").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+}
 /* ---------- Vérifier un code ---------- */
 function viewVerify() {
   $("#main").innerHTML = `<div class="card" style="max-width:640px"><h2>Vérifier un code d'activation</h2><p class="muted" style="margin-top:0">Un parent dit que son code ne marche pas ? Collez le code de son téléphone et le code reçu.</p>
@@ -345,7 +419,12 @@ function viewMessages() {
     <div class="row"><button class="btn p" id="sv">Enregistrer les modèles</button><button class="btn g" id="rs">Revenir aux modèles d'origine</button></div></div>
     <div class="card"><h2>Envoyer un message à plusieurs parents</h2><p class="muted" style="margin-top:0">Choisissez le modèle et la classe : un bouton WhatsApp s'affiche pour chaque parent.</p>
     <div class="two"><select id="mt"><option value="relance">Relance</option><option value="nouveautes">Nouveautés</option></select><select id="mc"><option value="">Toutes les classes</option>${classOptions("")}</select></div>
-    <div id="ml" style="margin-top:.8rem"></div></div>`;
+    <div id="ml" style="margin-top:.8rem"></div></div>
+    <div class="card"><h2>Annonce dans l'application</h2><p class="muted" style="margin-top:0">Le message s'affiche une fois chez chaque parent, à la prochaine ouverture de l'application avec internet.</p>
+      ${SESS ? `<textarea id="an" maxlength="600" placeholder="Ex. : Nouveau ! Les leçons de CM1 sont disponibles."></textarea>
+      <div class="two"><select id="aa"><option value="">Toutes les applications</option><option value="primaire">Œil de Parent (préscolaire → CM2)</option><option value="college">Œil de Parent Collège</option></select><select id="al2"><option value="">Toutes les classes</option>${CLASSES.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select></div>
+      <label for="au">Jusqu'au (facultatif)</label><input type="date" id="au">
+      <div class="row"><button class="btn p" id="ap">Publier l'annonce</button></div><div id="alist" style="margin-top:.8rem"></div>` : `<p class="muted">Connectez-vous à la base en ligne (Réglages) pour publier des annonces.</p>`}</div>`;
   $("#sv").onclick = () => { ["activation", "relance", "nouveautes"].forEach((k) => (DATA.templates[k] = $("#t-" + k).value)); save(); toast("Modèles enregistrés"); };
   $("#rs").onclick = () => { DATA.templates = {}; save(); viewMessages(); };
   const drawL = () => {
@@ -355,13 +434,23 @@ function viewMessages() {
       return `<div class="row" style="margin-top:.4rem;justify-content:space-between;background:var(--bg);border-radius:12px;padding:.5rem .7rem"><span><b>${esc(x.parent || x.tel)}</b> <span class="tiny">${esc(clsById(x.cls).name)}</span></span><a class="btn o sm" target="_blank" rel="noopener" href="https://wa.me/${x.tel}?text=${encodeURIComponent(t)}">WhatsApp</a></div>`; }).join("") : `<p class="muted">Aucun parent avec un numéro WhatsApp pour ce choix.</p>`;
   };
   $("#mt").onchange = drawL; $("#mc").onchange = drawL; drawL();
+  if (SESS) {
+    const drawA = async () => { try { const rows = await sb("announcements?select=*&order=created_at.desc&limit=20"); $("#alist").innerHTML = rows.map((a) => `<div class="row" style="margin-top:.4rem;justify-content:space-between;background:var(--bg);border-radius:12px;padding:.55rem .75rem"><span style="flex:1;min-width:0">${esc(a.message)}<div class="tiny">${fmtD(a.created_at)}${a.level ? " · " + esc(clsById(a.level).name) : ""}${a.until ? " · jusqu'au " + fmtD(a.until) : ""} · ${a.active ? "<b style='color:var(--ok)'>affichée</b>" : "retirée"}</div></span>${a.active ? `<button class="btn r sm" data-off="${a.id}">Retirer</button>` : ""}</div>`).join("");
+      $$("[data-off]").forEach((b) => (b.onclick = async () => { await sb("announcements?id=eq." + b.dataset.off, { method: "PATCH", body: JSON.stringify({ active: false }) }); drawA(); })); } catch (e) { $("#alist").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; } };
+    $("#ap").onclick = async () => { const m = $("#an").value.trim(); if (!m) return; try { await sb("announcements", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ message: m, app: $("#aa").value || null, level: $("#al2").value || null, until: $("#au").value ? new Date($("#au").value + "T23:59:59").toISOString() : null }) }); $("#an").value = ""; toast("Annonce publiée"); drawA(); } catch (e) { toast(e.message); } };
+    drawA();
+  }
 }
 /* ---------- Réglages ---------- */
 function viewSettings() {
   $("#main").innerHTML = `<div class="grid g2"><div class="card"><h2>Prix par classe (F CFA)</h2><p class="muted" style="margin-top:0">Rempli automatiquement lors de la création d'un code.</p>
       <div class="two">${CLASSES.map((c) => `<div><label for="pr-${c.id}" style="margin-top:.4rem">${esc(c.name)}</label><input id="pr-${c.id}" inputmode="numeric" value="${DATA.prices[c.id] || ""}" placeholder="—"></div>`).join("")}</div>
       <div class="row"><button class="btn p" id="svp">Enregistrer les prix</button></div></div>
-    <div><div class="card"><h2>Sauvegarde du registre</h2><p class="muted" style="margin-top:0">Le registre est gardé dans ce navigateur. Faites une sauvegarde chaque semaine (clé USB, Drive).</p>
+    <div><div class="card"><h2>Base de données en ligne</h2>${SESS ? `<p class="muted" style="margin-top:0">Connecté : <b>${esc(SESS.email)}</b>. Le registre est le même sur tous vos appareils.</p>
+        <div class="row"><button class="btn p" id="sn">Synchroniser maintenant</button><button class="btn g" id="so">Se déconnecter</button></div>` : `<p class="muted" style="margin-top:0">Connectez-vous avec le compte administrateur créé dans Supabase (Authentication › Users).</p>
+        <label for="se">E-mail</label><input type="email" id="se" autocomplete="username"><label for="sp">Mot de passe</label><input type="password" id="sp" autocomplete="current-password">
+        <div class="row"><button class="btn p" id="si">Se connecter</button></div>`}<div id="sm"></div></div>
+    <div class="card"><h2>Sauvegarde du registre</h2><p class="muted" style="margin-top:0">Le registre est gardé dans ce navigateur. Faites une sauvegarde chaque semaine (clé USB, Drive).</p>
       <div class="row"><button class="btn p" id="bk">Télécharger la sauvegarde</button><label class="btn g" style="margin:0">Restaurer<input type="file" id="rsf" accept=".json" hidden></label></div>
       <div class="row"><button class="btn g" id="old">Reprendre l'ancien registre du générateur</button></div><div id="mo"></div></div>
     <div class="card"><h2>Sécurité</h2>
@@ -383,6 +472,17 @@ function viewSettings() {
     const box = JSON.parse(localStorage.getItem(K_KEY)); const ms = $("#ms");
     try { const jwk = await openKey(box, $("#op").value); if ($("#np").value.length < 8) return (ms.innerHTML = `<div class="msg err">8 caractères au moins.</div>`); localStorage.setItem(K_KEY, JSON.stringify(await sealKey(jwk, $("#np").value))); ms.innerHTML = `<div class="msg ok">Mot de passe changé.</div>`; $("#op").value = $("#np").value = ""; }
     catch (e) { ms.innerHTML = `<div class="msg err">Mot de passe actuel incorrect.</div>`; }
+  };
+  if (SESS) {
+    $("#sn").onclick = async () => { const ok = await syncNow(); $("#sm").innerHTML = ok ? `<div class="msg ok">Registre synchronisé : ${DATA.sales.length} vente(s).</div>` : `<div class="msg err">${esc(SYNC.msg)}</div>`; };
+    $("#so").onclick = () => { SESS = null; REVOKED = null; localStorage.removeItem(K_SESS); setSync("off"); viewSettings(); };
+  } else $("#si").onclick = async () => {
+    const sm = $("#sm"); sm.innerHTML = `<div class="msg info">Connexion…</div>`;
+    try { await sbAuth({ email: $("#se").value.trim(), password: $("#sp").value }, "password");
+      const adm = await sb("rpc/is_admin", { method: "POST", body: "{}" });
+      if (!adm) { SESS = null; localStorage.removeItem(K_SESS); sm.innerHTML = `<div class="msg err">Ce compte n'est pas administrateur. Dans Supabase, relancez la partie 6 du script SQL avec cette adresse e-mail.</div>`; return; }
+      const ok = await syncNow(); mainScreen(); toast(ok ? "Connecté : registre synchronisé" : "Connecté, mais la synchronisation a échoué : " + SYNC.msg);
+    } catch (e) { SESS = null; localStorage.removeItem(K_SESS); sm.innerHTML = `<div class="msg err">${esc(/fetch/i.test(e.message) ? "Pas de connexion internet." : e.message)}</div>`; }
   };
   $("#exk").onclick = () => download("cle_chiffree_oeil_de_parent.json", localStorage.getItem(K_KEY), "application/json");
 }
