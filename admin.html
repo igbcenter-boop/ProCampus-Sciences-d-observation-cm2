@@ -482,7 +482,8 @@ function viewSettings() {
       const adm = await sb("rpc/is_admin", { method: "POST", body: "{}" });
       if (!adm) { SESS = null; localStorage.removeItem(K_SESS); sm.innerHTML = `<div class="msg err">Ce compte n'est pas administrateur. Dans Supabase, relancez la partie 6 du script SQL avec cette adresse e-mail.</div>`; return; }
       const ok = await syncNow(); mainScreen(); toast(ok ? "Connecté : registre synchronisé" : "Connecté, mais la synchronisation a échoué : " + SYNC.msg);
-    } catch (e) { SESS = null; localStorage.removeItem(K_SESS); sm.innerHTML = `<div class="msg err">${esc(/fetch/i.test(e.message) ? "Pas de connexion internet." : e.message)}</div>`; }
+    } catch (e) { SESS = null; localStorage.removeItem(K_SESS); const m = e.message || "";
+      sm.innerHTML = `<div class="msg err">${esc(/fetch/i.test(m) ? "Pas de connexion internet." : /is_admin|schema cache|does not exist|relation/i.test(m) ? "Votre compte est bon, mais les tables n'existent pas encore dans Supabase : lancez le script SQL (SQL Editor › New query › Run), puis réessayez." : m)}</div>`; }
   };
   $("#exk").onclick = () => download("cle_chiffree_oeil_de_parent.json", localStorage.getItem(K_KEY), "application/json");
 }
